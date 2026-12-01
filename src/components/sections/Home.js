@@ -1,9 +1,7 @@
 "use client";
-import { motion } from "framer-motion";
 import { useState } from "react";
 import Hero from "./Hero";
 import Services from "./Services";
-import MarqueeSection from "./MarqueeSection";
 
 export default function Home() {
   const [showModal, setShowModal] = useState(false);
@@ -14,17 +12,6 @@ export default function Home() {
       <Hero onOpenCV={() => setShowModal(true)} />
 
       <div className="bg-white relative w-full overflow-hidden">
-        {/* === Marquee Section === */}
-        <motion.div
-          className="relative w-full overflow-visible"
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <MarqueeSection />
-        </motion.div>
-
         {/* === Services Section === */}
         <Services />
       </div>

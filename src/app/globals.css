@@ -54,16 +54,66 @@ body {
   100% { transform: translateX(-50%); }
 }
 
-/* Hero: kursor yang bergerak-gerak, kursor ketik */
+/* Hero: gerakan diam yang halus (melayang, kursor, riak, thumb scrollbar) */
+.hero-float {
+  animation: hero-float var(--float-d, 6s) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes hero-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -9px; }
+}
+
 .hero-cursor {
-  animation: hero-cursor 7s ease-in-out infinite;
+  animation: hero-cursor 9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 @keyframes hero-cursor {
   0%, 100% { translate: 0 0; }
-  25% { translate: -38px 22px; }
-  45% { translate: -20px 60px; }
-  70% { translate: 6px 18px; }
+  22% { translate: -46px 26px; }
+  30% { translate: -46px 26px; scale: 0.88; }
+  34% { translate: -46px 26px; scale: 1; }
+  58% { translate: -18px 74px; }
+  66% { translate: -18px 74px; scale: 0.88; }
+  70% { translate: -18px 74px; scale: 1; }
+  88% { translate: 8px 20px; }
+}
+
+.hero-dot {
+  animation: hero-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes hero-dot {
+  0%, 100% { opacity: 0.35; scale: 0.8; }
+  50% { opacity: 1; scale: 1; }
+}
+
+.hero-scroll-thumb {
+  animation: hero-scroll-thumb 5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes hero-scroll-thumb {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 25px; }
+}
+
+.hero-hscroll-thumb {
+  animation: hero-hscroll-thumb 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes hero-hscroll-thumb {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 260% 0; }
+}
+
+.hero-wheel {
+  animation: hero-wheel 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes hero-wheel {
+  0% { opacity: 0; translate: -50% 0; }
+  30% { opacity: 1; }
+  80%, 100% { opacity: 0; translate: -50% 10px; }
 }
 
 @keyframes caret {
@@ -72,7 +122,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-cursor { animation: none; }
+  .hero-float, .hero-cursor, .hero-dot,
+  .hero-scroll-thumb, .hero-hscroll-thumb, .hero-wheel { animation: none; }
 }
 
 /* Ini untuk Experience Dashboard */
