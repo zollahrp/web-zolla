@@ -146,10 +146,11 @@ export default function Navbar() {
           />
           <div className="flex items-center gap-4">
             <NavbarButton
-              variant="primary"
+              variant="dark"
               onClick={() => handleScroll("blogs")}
+              className="rounded-full px-5 py-2.5 text-[13px] font-medium ring-1 ring-white/25"
             >
-              Blogs
+              Blogs <span aria-hidden="true" className="ml-1">↗</span>
             </NavbarButton>
           </div>
         </NavBody>
@@ -177,7 +178,7 @@ export default function Navbar() {
                 }}
                 className={`relative text-neutral-600 dark:text-neutral-300 ${
                   activeHash === `#${item.href}`
-                    ? "font-semibold text-[#FD853A]"
+                    ? "font-semibold text-neutral-950"
                     : ""
                 }`}
               >

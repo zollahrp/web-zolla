@@ -87,10 +87,11 @@ export const NavItems = ({
     <motion.div
       onMouseLeave={() => setHovered(null)}
       className={cn(
-        "absolute inset-0 hidden flex-1 flex-row items-center justify-center space-x-2 text-sm font-medium text-zinc-600 transition duration-200 hover:text-zinc-800 lg:flex lg:space-x-2",
+        "pointer-events-none absolute inset-0 hidden flex-1 flex-row items-center justify-center text-[13px] font-medium text-neutral-600 transition duration-200 hover:text-neutral-900 lg:flex",
         className
       )}
     >
+      <div className="pointer-events-auto flex items-center rounded-full border border-black/[0.07] bg-white/90 p-1 shadow-sm backdrop-blur-sm">
       {items.map((item, idx) => {
         const isHovered = hovered === idx;
         const isActive = item.active;
@@ -100,18 +101,18 @@ export const NavItems = ({
             key={`link-${idx}`}
             onClick={item.onClick}
             onMouseEnter={() => setHovered(idx)}
-            className="relative cursor-pointer px-4 py-2 text-neutral-600 dark:text-neutral-300"
+            className="relative cursor-pointer px-4 py-1.5 text-neutral-600 dark:text-neutral-300"
           >
             {(isHovered || isActive) && (
               <motion.div
                 layoutId="hovered"
-                className="absolute inset-0 h-full w-full rounded-full bg-gray-100 dark:bg-neutral-800"
+                className="absolute inset-0 h-full w-full rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_rgba(0,0,0,0.06)] dark:bg-neutral-800"
               />
             )}
             <span
               className={cn(
                 "relative z-20 transition-colors duration-300",
-                isActive && "text-[#FD853A] font-semibold"
+                isActive && "text-neutral-950"
               )}
             >
               {item.name}
@@ -119,6 +120,7 @@ export const NavItems = ({
           </button>
         );
       })}
+      </div>
     </motion.div>
   );
 };
