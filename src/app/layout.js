@@ -21,8 +21,15 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Sembunyikan preloader sebelum halaman tergambar kalau sudah pernah dilihat di sesi ini */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('zolla:preloader-seen')==='1')document.documentElement.classList.add('preloader-seen')}catch(e){}",
+          }}
+        />
         <script
           defer
           src="https://cloud.umami.is/script.js"

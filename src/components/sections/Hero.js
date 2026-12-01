@@ -372,7 +372,7 @@ function MagneticCTA({ onClick }) {
 
 /* ---------------- Hero ---------------- */
 
-export default function Hero({ onOpenCV }) {
+export default function Hero({ onOpenCV, hold = false }) {
   const reduce = useSafeReducedMotion();
   const sectionRef = useRef(null);
 
@@ -460,6 +460,9 @@ export default function Hero({ onOpenCV }) {
           style={{ maskImage: dotMask, WebkitMaskImage: dotMask }}
         />
 
+        {/* Selama preloader tampil (hold), isi hero disembunyikan supaya intronya
+            tidak terlihat berjalan di balik blur — baru diputar sekali setelah preloader selesai. */}
+        <div className={`contents ${hold ? "[&>*]:invisible" : ""}`} aria-hidden={hold || undefined}>
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
             {/* ================= KIRI ================= */}
@@ -754,6 +757,7 @@ export default function Hero({ onOpenCV }) {
             scroll
           </motion.button>
         </motion.div>
+        </div>
       </section>
     </MotionConfig>
   );

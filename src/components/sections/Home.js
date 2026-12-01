@@ -1,15 +1,20 @@
 "use client";
 import { useState } from "react";
 import Hero from "./Hero";
+import Preloader from "./Preloader";
 import Services from "./Services";
 
 export default function Home() {
   const [showModal, setShowModal] = useState(false);
+  // intro hero diputar ulang (remount) tepat saat tirai preloader terangkat
+  const [ready, setReady] = useState(false);
 
   return (
     <>
+      <Preloader onDone={() => setReady(true)} />
+
       {/* === Hero Section === */}
-      <Hero onOpenCV={() => setShowModal(true)} />
+      <Hero key={ready ? "ready" : "boot"} hold={!ready} onOpenCV={() => setShowModal(true)} />
 
       <div className="bg-white relative w-full overflow-hidden">
         {/* === Services Section === */}

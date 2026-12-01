@@ -54,7 +54,39 @@ body {
   100% { transform: translateX(-50%); }
 }
 
-/* Hero: gerakan diam yang halus (melayang, kursor, riak, thumb scrollbar) */
+/* Preloader: langsung disembunyikan kalau sudah pernah dilihat di sesi ini */
+html.preloader-seen [data-preloader] {
+  display: none !important;
+}
+
+/* Preloader: ombak cairan (dua lapis, beda kecepatan) & kilau garis progres */
+.pl-wave {
+  animation: pl-wave 2.6s linear infinite;
+}
+
+.pl-wave-slow {
+  animation: pl-wave 4.2s linear infinite reverse;
+}
+
+@keyframes pl-wave {
+  from { translate: 0 0; }
+  to { translate: -300px 0; }
+}
+
+.pl-shimmer {
+  animation: pl-shimmer 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes pl-shimmer {
+  from { translate: -40px 0; }
+  to { translate: 180px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-wave, .pl-wave-slow, .pl-shimmer { animation: none; }
+}
+
+/* Hero: gerakan diam yang halus (melayang, kursor, thumb scrollbar) */
 .hero-float {
   animation: hero-float var(--float-d, 6s) cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
