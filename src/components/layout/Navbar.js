@@ -13,12 +13,13 @@ import {
   MobileNavMenu,
 } from "@/components/ui/resizable-navbar";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { motion } from "motion/react";
 
 const navLinks = [
   { name: "Home", href: "home" },
   { name: "Services", href: "service" },
-  { name: "About", href: "about" },
+  { name: "Experience", href: "experience" },
   { name: "Skills", href: "skills" },
   { name: "Portfolio", href: "portfolio" },
   { name: "Achievement", href: "achievement" },
@@ -30,6 +31,30 @@ export default function Navbar() {
   const pathname = usePathname(); // <--- Tambahin ini
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeHash, setActiveHash] = useState("#home");
+  const [hidden, setHidden] = useState(false);
+  const menuOpenRef = useRef(false);
+  menuOpenRef.current = isMobileMenuOpen;
+
+  // Sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas atau saat berhenti scroll
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let idle = null;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      lastY = y;
+      clearTimeout(idle);
+      idle = setTimeout(() => setHidden(false), 350);
+      if (menuOpenRef.current || y < 120) return setHidden(false);
+      if (dy > 4) setHidden(true);
+      else if (dy < -2) setHidden(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(idle);
+    };
+  }, []);
 
   const handleScroll = (id) => {
     if (typeof window === "undefined") return;
@@ -131,8 +156,22 @@ export default function Navbar() {
   if (pathname.startsWith("/zaga")) return null;
 
   return (
-    <div className="relative w-full">
-      <RootNavbar className="fixed top-0 left-0 z-50 w-full">
+    <motion.div
+      className="fixed inset-x-0 top-0 z-50 w-full"
+      initial={false}
+      animate={{
+        y: hidden ? "-140%" : "0%",
+        opacity: hidden ? 0 : 1,
+        filter: hidden ? "blur(6px)" : "blur(0px)",
+      }}
+      transition={
+        hidden
+          ? { duration: 0.9, ease: [0.45, 0, 0.2, 1] }
+          : { duration: 0.8, ease: [0.16, 1, 0.3, 1] }
+      }
+      style={{ willChange: "transform, opacity, filter" }}
+    >
+      <RootNavbar className="relative top-0 w-full">
         {/* Desktop Navigation */}
         <NavBody>
           <NavbarLogo />
@@ -201,6 +240,6 @@ export default function Navbar() {
           </MobileNavMenu>
         </MobileNav>
       </RootNavbar>
-    </div>
+    </motion.div>
   );
 }

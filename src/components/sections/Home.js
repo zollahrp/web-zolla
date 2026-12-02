@@ -3,6 +3,7 @@ import { useState } from "react";
 import Hero from "./Hero";
 import Preloader from "./Preloader";
 import Services from "./Services";
+import ClientsMarquee from "./ClientsMarquee";
 
 export default function Home() {
   const [showModal, setShowModal] = useState(false);
@@ -16,7 +17,10 @@ export default function Home() {
       {/* === Hero Section === */}
       <Hero key={ready ? "ready" : "boot"} hold={!ready} onOpenCV={() => setShowModal(true)} />
 
-      <div className="bg-white relative w-full overflow-hidden">
+      {/* === Marquee klien === */}
+      <ClientsMarquee />
+
+      <div className="relative w-full">
         {/* === Services Section === */}
         <Services />
       </div>

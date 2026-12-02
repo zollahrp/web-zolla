@@ -1,142 +1,181 @@
 "use client";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { FaPenNib } from "react-icons/fa6";
+
+import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Bebas_Neue, Space_Grotesk } from "next/font/google";
+import { MotionConfig, motion } from "motion/react";
+
+const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
+const grotesk = Space_Grotesk({ subsets: ["latin"], display: "swap" });
+
+const ORANGE = "#EE4D1B";
+const EASE = [0.16, 1, 0.3, 1];
+const SHOW = 3;
+
+const slugOf = (b) => `/blog/${encodeURIComponent(b.title.toLowerCase().replace(/\s+/g, "-"))}`;
+const dateOf = (d) =>
+  new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+function reveal(i) {
+  return {
+    initial: { opacity: 0, y: 60, filter: "blur(10px)" },
+    whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
+    viewport: { once: true, margin: "-60px" },
+    transition: { duration: 1.1, ease: EASE, delay: 0.1 + i * 0.1 },
+  };
+}
+
+/* Kartu tulisan: gambar zoom-out pelan saat hover, garis oranye tergambar, panah berputar */
+function BlogCard({ b, i }) {
+  return (
+    <motion.li {...reveal(i)}>
+      <Link href={slugOf(b)} className="group block outline-none">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-neutral-200 ring-1 ring-black/5">
+          {b.image && (
+            <Image
+              src={b.image}
+              alt={b.title}
+              fill
+              sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 400px"
+              className="object-cover transition-[scale,filter] duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] [scale:1.08] group-hover:[scale:1] group-hover:brightness-95"
+            />
+          )}
+          <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-800 backdrop-blur">
+            {b.category}
+          </span>
+          <span className="absolute bottom-4 right-4 grid h-11 w-11 translate-y-3 place-items-center rounded-full text-white opacity-0 shadow-lg transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-hover:opacity-100" style={{ background: ORANGE }}>
+            <span className="transition-transform duration-500 group-hover:rotate-45">↗</span>
+          </span>
+        </div>
+
+        <div className="relative mt-5 border-b border-neutral-900/10 pb-5">
+          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+            {dateOf(b.created_at)} · {b.views || 0}x dibaca
+          </p>
+          <h3 className="mt-2 text-[20px] font-bold leading-snug tracking-[-0.01em] text-neutral-900 transition-colors duration-300 group-hover:text-[#EE4D1B] sm:text-[22px]">
+            {b.title}
+          </h3>
+          {b.excerpt && <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-neutral-500">{b.excerpt}</p>}
+          <span
+            aria-hidden
+            className="absolute -bottom-px left-0 h-[2px] w-full origin-left scale-x-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
+            style={{ background: ORANGE }}
+          />
+        </div>
+      </Link>
+    </motion.li>
+  );
+}
+
+/* Petak ajakan "Semua tulisan" — mengisi slot kalau tulisan belum sampai 3 */
+function AllPostsTile({ i }) {
+  return (
+    <motion.li {...reveal(i)} className="h-full">
+      <Link
+        href="/blog"
+        className="group relative flex aspect-[4/3] h-auto flex-col justify-between overflow-hidden rounded-2xl bg-neutral-900 p-7 text-white outline-none"
+      >
+        <span
+          aria-hidden
+          className="absolute inset-0 origin-bottom scale-y-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
+          style={{ background: ORANGE }}
+        />
+        <span className="relative text-[12px] font-semibold uppercase tracking-[0.25em] text-white/60 transition-colors duration-500 group-hover:text-white/85">
+          Blog
+        </span>
+        <span className="relative">
+          <span className={`${display.className} block text-[clamp(2.4rem,3.6vw,3.4rem)] leading-[0.9]`}>
+            Baca semua
+            <br />
+            tulisan saya
+          </span>
+          <span className="mt-5 inline-grid h-12 w-12 place-items-center rounded-full border border-white/30 text-lg transition-all duration-500 group-hover:rotate-45 group-hover:border-white group-hover:bg-white group-hover:text-neutral-900">
+            ↗
+          </span>
+        </span>
+      </Link>
+    </motion.li>
+  );
+}
 
 export default function BlogPreview() {
   const [blogs, setBlogs] = useState([]);
 
   useEffect(() => {
-    const fetchBlogs = async () => {
-      const res = await fetch("/api/blogs");
-      const data = await res.json();
-
-      const latest = data
-        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-        .slice(0, 6);
-
-      setBlogs(latest);
+    let alive = true;
+    fetch("/api/blogs")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => {
+        if (!alive || !Array.isArray(data)) return;
+        setBlogs([...data].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, SHOW));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
     };
-
-    fetchBlogs();
   }, []);
 
   return (
-    <section id="blogs" className="pt-20 bg-gray-50 py-20">
-      {/* Header */}
-      <div className="max-w-screen-xl mx-auto px-8 lg:px-20 mb-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-        {/* Judul + Subjudul */}
-        <div>
-          <motion.div
-            className="flex items-center gap-2 mb-2"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            viewport={{ once: true }}
-          >
-            <FaPenNib className="text-[#FD853A]" size={20} />
-            <span className="font-semibold text-black">Blogs Post</span>
-          </motion.div>
+    <MotionConfig reducedMotion="user">
+      <section id="blogs" aria-labelledby="blogs-title" className={`${grotesk.className} relative bg-white py-24 sm:py-32`}>
+        <div className="mx-auto max-w-screen-xl px-5 sm:px-8 lg:px-16">
+          <div className="mb-12 flex items-end justify-between gap-6 sm:mb-16">
+            <div>
+              <motion.p
+                className="mb-3 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.3em]"
+                style={{ color: ORANGE }}
+                initial={{ opacity: 0, x: -16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, ease: EASE }}
+              >
+                <span className="h-px w-6" style={{ background: ORANGE }} />
+                Blog
+              </motion.p>
+              <h2
+                id="blogs-title"
+                className={`${display.className} flex flex-wrap gap-x-[0.22em] text-[clamp(2.8rem,7vw,5.5rem)] leading-[0.9] text-neutral-900`}
+              >
+                {["Tulisan", "Terbaru"].map((w, i) => (
+                  <span key={w} className="inline-block overflow-hidden pb-1">
+                    <motion.span
+                      className="inline-block"
+                      initial={{ y: "105%", filter: "blur(8px)" }}
+                      whileInView={{ y: "0%", filter: "blur(0px)" }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1, ease: EASE, delay: 0.15 + i * 0.08 }}
+                    >
+                      {w}
+                    </motion.span>
+                  </span>
+                ))}
+              </h2>
+            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
+            >
+              <Link
+                href="/blog"
+                className="group mb-2 hidden shrink-0 items-center gap-2 rounded-full border border-neutral-900/15 px-5 py-2.5 text-[13px] font-semibold text-neutral-900 transition-colors duration-300 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white sm:flex"
+              >
+                Semua tulisan
+                <span className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+              </Link>
+            </motion.div>
+          </div>
 
-          <motion.h2
-            className="text-3xl sm:text-4xl font-bold"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            viewport={{ once: true }}
-          >
-            <span className="text-black">Kumpulan </span>
-            <span className="text-[#FD853A]">Blog </span>
-            <span className="text-black">Terbaru</span>
-          </motion.h2>
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {blogs.map((b, i) => (
+              <BlogCard key={b.id ?? b.title} b={b} i={i} />
+            ))}
+            {blogs.length > 0 && blogs.length < SHOW && <AllPostsTile i={blogs.length} />}
+          </ul>
         </div>
-
-        {/* Tombol */}
-        <motion.a
-          href="/blog"
-          className="relative w-[250px] group self-start sm:self-auto"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          viewport={{ once: true }}
-        >
-          <div className="bg-[#FD853A] h-[42px] w-[250px] rounded-full" />
-          <div className="absolute top-0 left-0 bg-[#263650] text-white rounded-full h-[42px] w-[180px] flex items-center justify-between pl-6 pr-10 z-10">
-            <span className="text-sm md:text-base whitespace-nowrap">
-              Lihat Semua Blog
-            </span>
-          </div>
-          <div className="absolute top-1/2 left-[190px] -translate-y-1/2 transform transition-transform duration-300 ease-in-out group-hover:translate-x-2 bg-white w-[38px] h-[38px] rounded-full flex items-center justify-center z-20">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth="2.5"
-              stroke="currentColor"
-              className="w-5 h-5 text-black"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M13.25 4.75L20.25 11.75L13.25 18.75M4 11.75H20.25"
-              />
-            </svg>
-          </div>
-        </motion.a>
-      </div>
-      {/* Grid Blog */}
-      <div className="max-w-screen-xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-8 lg:px-20">
-        {blogs.map((blog, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 40, scale: 0.95 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{
-              duration: 0.6,
-              delay: i * 0.2,
-              ease: "easeOut",
-            }}
-            viewport={{ once: true, amount: 0.3 }}
-            className="bg-white rounded-xl shadow-sm overflow-hidden"
-          >
-            <Link
-              href={`/blog/${encodeURIComponent(
-                blog.title.toLowerCase().replace(/\s+/g, "-")
-              )}`}
-              className="block"
-            >
-              <img
-                src={blog.image}
-                alt={blog.title}
-                className="w-full h-52 object-cover"
-              />
-              <div className="p-4 space-y-3">
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="bg-[#FD853A] text-white px-3 py-1 rounded-full">
-                    {blog.category}
-                  </span>
-                  <span className="bg-[#FD853A] text-white px-3 py-1 rounded-full">
-                    {new Date(blog.created_at).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </span>
-                  <span className="bg-[#FD853A] text-white px-3 py-1 rounded-full">
-                    {blog.views || 0}x dilihat
-                  </span>
-                </div>
-                <h3 className="text-xl font-bold text-black">{blog.title}</h3>
-                <p className="text-sm text-black/70">{blog.excerpt}</p>
-                <p className="text-sm font-semibold text-black border-t border-gray-200 pt-3">
-                  Lihat postingan
-                </p>
-              </div>
-            </Link>
-          </motion.div>
-        ))}
-      </div>
-    </section>
+      </section>
+    </MotionConfig>
   );
 }

@@ -86,6 +86,50 @@ html.preloader-seen [data-preloader] {
   .pl-wave, .pl-wave-slow, .pl-shimmer { animation: none; }
 }
 
+/* Marquee klien: tepi memudar; saat di-hover logo yang ditunjuk menonjol, sisanya meredup */
+.clients-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.clients-row:hover .client-logo {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.clients-row .client-logo:hover {
+  opacity: 1;
+  filter: none;
+  scale: 1.08;
+}
+
+/* Skills: tepi memudar; saat satu pil di-hover, pil lain di baris itu sedikit meredup */
+.skills-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+
+.skills-row:hover .skill-pill:not(:hover) {
+  opacity: 0.45;
+}
+
+.skill-pill {
+  transition-property: background-color, border-color, color, scale, box-shadow, opacity;
+}
+
+/* CTA: titik-titik di garis penghubung mengalir pelan */
+.cta-flow {
+  animation: cta-flow 1.6s linear infinite;
+}
+
+@keyframes cta-flow {
+  to { stroke-dashoffset: -18.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-flow { animation: none; }
+}
+
 /* Hero: gerakan diam yang halus (melayang, kursor, thumb scrollbar) */
 .hero-float {
   animation: hero-float var(--float-d, 6s) cubic-bezier(0.45, 0, 0.55, 1) infinite;
