@@ -16,6 +16,7 @@ import {
   IconWorld,
 } from "@tabler/icons-react";
 import { LOGO_PATHS } from "./Preloader";
+import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], display: "swap" });
 
@@ -28,6 +29,12 @@ const TRUST = [
   { Icon: IconCoffee, color: "#92400E" },
   { Icon: IconFish, color: "#0284C7" },
   { Icon: IconBrain, color: "#7C3AED" },
+];
+
+const SOCIALS = [
+  { label: "Instagram", handle: "@zollahrp", href: "https://www.instagram.com/zollahrp", Icon: FaInstagram, color: "#E1306C" },
+  { label: "LinkedIn", handle: "zollahrp", href: "https://www.linkedin.com/in/zollahrp/", Icon: FaLinkedin, color: "#0A66C2" },
+  { label: "GitHub", handle: "zollahrp", href: "https://github.com/zollahrp", Icon: FaGithub, color: "#181717" },
 ];
 
 const TECH = [
@@ -182,13 +189,13 @@ export default function CtaSection() {
       <section
         id="contact"
         aria-labelledby="cta-title"
-        className={`${grotesk.className} relative z-10 bg-white px-3 pb-6 pt-3 sm:px-5`}
+        className={`${grotesk.className} relative z-10 bg-white`}
       >
         <div
           ref={ref}
           onPointerMove={onMove}
           onPointerLeave={onLeave}
-          className="relative mx-auto flex min-h-[760px] max-w-[1400px] flex-col items-center justify-center overflow-hidden rounded-[32px] border border-black/[0.06] bg-[#F5F6FA] px-5 pb-56 pt-40 text-center sm:min-h-[820px] sm:pb-48"
+          className="relative flex min-h-[760px] w-full flex-col items-center justify-center overflow-hidden border-y border-black/[0.06] bg-[#F5F6FA] px-5 pb-56 pt-40 text-center sm:min-h-[820px] sm:pb-48"
         >
           {/* grid titik */}
           <div
@@ -323,7 +330,7 @@ export default function CtaSection() {
             </motion.div>
 
             <motion.a
-              href="https://www.linkedin.com/in/zollahrp/"
+              href="https://wa.me/6281289326329?text=Halo%20Zolla%2C%20saya%20ingin%20diskusi%20soal%20proyek."
               target="_blank"
               rel="noopener noreferrer"
               className="group relative mt-8 inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-2xl px-9 py-4 text-[16px] font-semibold text-white shadow-[0_20px_40px_-12px_rgba(238,77,27,0.65)] sm:text-[17px]"
@@ -348,6 +355,40 @@ export default function CtaSection() {
             >
               Konsultasi gratis · Respon cepat
             </motion.p>
+
+            {/* media sosial */}
+            <motion.ul
+              className="mt-8 flex flex-wrap items-center justify-center gap-2.5"
+              initial="hide"
+              whileInView="show"
+              viewport={{ once: true }}
+              variants={{ show: { transition: { staggerChildren: 0.08, delayChildren: 1.05 } } }}
+            >
+              {SOCIALS.map(({ label, handle, href, Icon, color }) => (
+                <motion.li
+                  key={label}
+                  variants={{
+                    hide: { opacity: 0, y: 14, filter: "blur(6px)" },
+                    show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: EASE } },
+                  }}
+                >
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="group flex items-center gap-2.5 rounded-full border border-neutral-900/10 bg-white py-1.5 pl-1.5 pr-4 text-[13px] font-semibold text-neutral-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-transparent hover:shadow-[0_12px_24px_-10px_rgba(238,77,27,0.5)]"
+                    style={{ "--brand": color }}
+                  >
+                    <span className="grid h-7 w-7 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition-all duration-300 group-hover:-rotate-12 group-hover:bg-[var(--brand)] group-hover:text-white">
+                      <Icon size={14} />
+                    </span>
+                    <span className="transition-colors duration-300 group-hover:text-neutral-900">{handle}</span>
+                    <span className="text-neutral-400 transition-all duration-300 group-hover:rotate-45 group-hover:text-[#EE4D1B]">↗</span>
+                  </a>
+                </motion.li>
+              ))}
+            </motion.ul>
           </div>
 
           {/* foto kecil di pojok kiri atas, seperti avatar */}

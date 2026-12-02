@@ -150,9 +150,21 @@ function SkillRow({ list, baseVelocity }) {
 }
 
 export default function Skills() {
+  // Saat lembaran terang Portfolio naik, isi Skills "tenggelam": turun pelan, mengecil, meredup, blur.
+  const reduce = useReducedMotion();
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["end end", "end start"] });
+  const sink = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.6 });
+  // baru tenggelam setelah lembaran terang menutupi ±sepertiga layar
+  const sinkY = useTransform(sink, [0.3, 1], [0, 200]);
+  const sinkScale = useTransform(sink, [0.3, 1], [1, 0.9]);
+  const sinkOpacity = useTransform(sink, [0.35, 0.95], [1, 0.2]);
+  const sinkBlur = useTransform(sink, [0.4, 0.95], ["blur(0px)", "blur(6px)"]);
+
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={sectionRef}
         id="skills"
         aria-labelledby="skills-title"
         className={`${grotesk.className} relative overflow-hidden bg-[#0A0F1C] py-24 sm:py-32`}
@@ -164,6 +176,10 @@ export default function Skills() {
           style={{ background: ORANGE }}
         />
 
+        <motion.div
+          className="relative origin-top"
+          style={reduce ? undefined : { y: sinkY, scale: sinkScale, opacity: sinkOpacity, filter: sinkBlur }}
+        >
         <div className="relative mx-auto mb-12 max-w-screen-xl px-5 sm:mb-16 sm:px-8 lg:px-16">
           <motion.p
             className="mb-3 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.3em]"
@@ -210,6 +226,7 @@ export default function Skills() {
             </motion.div>
           ))}
         </div>
+        </motion.div>
       </section>
     </MotionConfig>
   );

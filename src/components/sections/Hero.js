@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Space_Grotesk } from "next/font/google";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -370,6 +371,23 @@ function MagneticCTA({ onClick }) {
   );
 }
 
+/** Tombol sekunder: garis tipis, terisi gelap dari bawah saat hover. */
+function PortfolioCTA() {
+  return (
+    <Link
+      href="/projects"
+      className="group relative inline-flex items-center gap-3 overflow-hidden border border-neutral-900/80 px-5 py-3 text-[14px] font-bold text-neutral-900 transition-colors duration-500 hover:text-white"
+    >
+      <span
+        aria-hidden
+        className="absolute inset-0 origin-bottom scale-y-0 bg-neutral-900 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
+      />
+      <span className="relative">Lihat Portfolio</span>
+      <span className="relative transition-transform duration-300 group-hover:rotate-45">↗</span>
+    </Link>
+  );
+}
+
 /* ---------------- Hero ---------------- */
 
 export default function Hero({ onOpenCV, hold = false }) {
@@ -514,8 +532,9 @@ export default function Hero({ onOpenCV, hold = false }) {
                 ))}
               </div>
 
-              <motion.div {...blurIn(1.65)} className="mt-9">
+              <motion.div {...blurIn(1.65)} className="mt-9 flex flex-wrap items-center gap-3">
                 <MagneticCTA onClick={onOpenCV} />
+                <PortfolioCTA />
               </motion.div>
             </motion.div>
 

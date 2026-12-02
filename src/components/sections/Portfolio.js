@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
 import {
   AnimatePresence,
   MotionConfig,
   motion,
+  useMotionTemplate,
   useMotionValue,
   useScroll,
   useSpring,
@@ -43,7 +45,7 @@ function pickFeatured(all) {
 }
 
 /* Kartu: membesar saat di tengah layar, gambar di dalamnya sedikit zoom-out (parallax) */
-function Card({ p, i, x, onEnter, onLeave }) {
+function Card({ p, i, x }) {
   const ref = useRef(null);
   const center0 = useRef(0); // posisi tengah kartu saat x = 0
   const vw = useRef(1440);
@@ -89,8 +91,7 @@ function Card({ p, i, x, onEnter, onLeave }) {
         href={p.link || "#"}
         target="_blank"
         rel="noopener noreferrer"
-        onMouseEnter={onEnter}
-        onMouseLeave={onLeave}
+        data-project-card
         aria-label={`Lihat proyek ${p.short}`}
         className="group block origin-bottom outline-none sm:cursor-none"
         style={{ scale }}
@@ -123,7 +124,55 @@ function Card({ p, i, x, onEnter, onLeave }) {
   );
 }
 
-/* Kursor bulat oranye "Lihat Proyek ↗" yang mengikuti mouse di atas kartu */
+/* Petak penutup galeri: ajakan "Lihat semua proyek" di ujung kanan */
+function AllProjectsTile({ i }) {
+  return (
+    <motion.li
+      className="w-[78vw] shrink-0 sm:w-[min(30vw,420px)]"
+      initial={{ opacity: 0, y: 60, filter: "blur(10px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true }}
+      transition={{ duration: 1.1, ease: EASE, delay: 0.1 + i * 0.08 }}
+    >
+      <Link
+        href="/projects"
+        className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl bg-[#0A0F1C] p-7 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.45)] outline-none sm:p-9"
+      >
+        <span
+          aria-hidden
+          className="absolute inset-0 origin-bottom scale-y-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
+          style={{ background: ORANGE }}
+        />
+        <span
+          aria-hidden
+          className="absolute -right-16 -top-16 h-56 w-56 rounded-full blur-[70px] transition-opacity duration-700 group-hover:opacity-0"
+          style={{ background: ORANGE, opacity: 0.35 }}
+        />
+        <span className="relative flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.3em] text-white/55 transition-colors duration-500 group-hover:text-white/85">
+          <span className="h-px w-6 bg-current" />
+          Arsip proyek
+        </span>
+        <span className="relative flex items-end justify-between gap-4">
+          <span className={`${display.className} text-[clamp(2.6rem,4.2vw,4.2rem)] leading-[0.88]`}>
+            Lihat semua
+            <br />
+            proyek
+          </span>
+          <span
+            className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-xl text-white transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-45 group-hover:scale-110 group-hover:bg-white group-hover:text-neutral-900 sm:h-16 sm:w-16"
+            style={{ background: ORANGE }}
+          >
+            ↗
+          </span>
+        </span>
+      </Link>
+    </motion.li>
+  );
+}
+
+/* Kursor bulat "kaca": teks melingkar yang berputar pelan + tombol panah oranye di tengah */
+const RING_TEXT = "LIHAT PROYEK • LIHAT PROYEK • ";
+
 function ViewCursor({ show, mx, my }) {
   const x = useSpring(mx, { stiffness: 350, damping: 30, mass: 0.5 });
   const y = useSpring(my, { stiffness: 350, damping: 30, mass: 0.5 });
@@ -136,16 +185,39 @@ function ViewCursor({ show, mx, my }) {
       <AnimatePresence>
         {show && (
           <motion.div
-            className="-ml-14 -mt-14 grid h-28 w-28 place-items-center rounded-full text-center text-[12px] font-bold uppercase leading-tight tracking-wide text-white shadow-[0_18px_40px_-10px_rgba(238,77,27,0.8)]"
-            style={{ background: ORANGE }}
-            initial={{ scale: 0, rotate: -30, opacity: 0 }}
-            animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            exit={{ scale: 0, rotate: 30, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 22 }}
+            className="relative -ml-[60px] -mt-[60px] h-[120px] w-[120px] rounded-full border border-white/25 bg-[#0A0F1C]/35 shadow-[0_20px_50px_-20px_rgba(10,15,28,0.7),inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-md"
+            initial={{ scale: 0, opacity: 0, rotate: -60 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+            exit={{ scale: 0, opacity: 0, rotate: 60, transition: { duration: 0.25, ease: EASE } }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
           >
-            Lihat
-            <br />
-            Proyek ↗
+            {/* teks melingkar */}
+            <motion.svg
+              viewBox="0 0 120 120"
+              className="absolute inset-0 h-full w-full"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 10, ease: "linear", repeat: Infinity }}
+            >
+              <defs>
+                <path id="view-ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
+              </defs>
+              <text className="fill-white text-[10.5px] font-semibold" style={{ letterSpacing: "0.32em" }}>
+                <textPath href="#view-ring" textLength="270" lengthAdjust="spacing">
+                  {RING_TEXT}
+                </textPath>
+              </text>
+            </motion.svg>
+
+            {/* tombol tengah */}
+            <motion.span
+              className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[17px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(238,77,27,0.9)]"
+              style={{ background: ORANGE }}
+              initial={{ scale: 0.4 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 18, delay: 0.05 }}
+            >
+              ↗
+            </motion.span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -184,13 +256,34 @@ export default function Portfolio() {
     return () => window.removeEventListener("resize", measure);
   }, [projects.length]);
 
+  // hover dicek dari elemen di bawah kursor, juga saat scroll (mouse diam tapi kartu bergeser),
+  // supaya label tidak "nyangkut" di section lain
   useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const el = document.elementFromPoint(mx.get(), my.get());
+      setHover(!!el?.closest("[data-project-card]"));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
     const move = (e) => {
+      if (e.pointerType !== "mouse") return;
       mx.set(e.clientX);
       my.set(e.clientY);
+      schedule();
     };
+    const leave = () => setHover(false);
     window.addEventListener("pointermove", move);
-    return () => window.removeEventListener("pointermove", move);
+    window.addEventListener("scroll", schedule, { passive: true });
+    document.documentElement.addEventListener("mouseleave", leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", schedule);
+      document.documentElement.removeEventListener("mouseleave", leave);
+    };
   }, [mx, my]);
 
   // section dikunci: scroll ke bawah = galeri geser ke kiri
@@ -198,13 +291,16 @@ export default function Portfolio() {
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.6 });
   const x = useTransform(progress, (v) => -v * dist);
 
-  // gelap (dari Skills) → terang: tirai gelap surut ke atas saat section masuk
+  // gelap (dari Skills) → terang: section terang naik seperti "lembaran" — sudut atas
+  // membulat & sedikit menyempit, lalu melebar penuh saat mendekati atas layar.
+  // (Skills di belakangnya sekaligus tenggelam, lihat Skills.js.)
   const { scrollYProgress: enter } = useScroll({ target: trackRef, offset: ["start end", "start start"] });
-  const enterS = useSpring(enter, { stiffness: 45, damping: 22, mass: 1 });
-  const veilMask = useTransform(enterS, (v) => {
-    const top = 65 - 135 * v; // vh
-    return `linear-gradient(to bottom, #000 ${top}vh, rgba(0,0,0,.6) ${top + 18}vh, rgba(0,0,0,.2) ${top + 40}vh, transparent ${top + 70}vh)`;
-  });
+  const enterS = useSpring(enter, { stiffness: 140, damping: 30, mass: 0.6 });
+  const sheetInset = useTransform(enterS, [0, 0.85], [6, 0]); // % kiri-kanan
+  const sheetRadius = useTransform(enterS, [0, 0.85], [96, 0]); // px sudut atas
+  const sheetClip = useMotionTemplate`inset(0% ${sheetInset}% 0% ${sheetInset}% round ${sheetRadius}px ${sheetRadius}px 0px 0px)`;
+  const contentY = useTransform(enterS, [0, 1], [120, 0]);
+  const contentO = useTransform(enterS, [0.25, 0.7], [0, 1]);
 
   const count = String(projects.length || 6).padStart(2, "0");
 
@@ -213,10 +309,21 @@ export default function Portfolio() {
       <section
         id="portfolio"
         aria-labelledby="portfolio-title"
-        className={`${grotesk.className} relative bg-[#F3F5F9]`}
+        className={`${grotesk.className} relative`}
+        style={{ background: DARK }}
       >
+        {/* lembaran terang yang naik menutupi Skills */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[#F3F5F9] will-change-[clip-path]"
+          style={{ clipPath: sheetClip, WebkitClipPath: sheetClip }}
+        />
+
         <div ref={trackRef} className="relative" style={{ height: `calc(100vh + ${dist}px)` }}>
-          <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+          <motion.div
+            className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden"
+            style={{ y: contentY, opacity: contentO }}
+          >
             <div className="mx-auto mb-8 flex w-full max-w-screen-xl items-end justify-between gap-6 px-5 sm:mb-12 sm:px-8 lg:px-16">
               <div>
                 <motion.p
@@ -281,8 +388,9 @@ export default function Portfolio() {
               style={{ x }}
             >
               {projects.map((p, i) => (
-                <Card key={p.id} p={p} i={i} x={x} onEnter={() => setHover(true)} onLeave={() => setHover(false)} />
+                <Card key={p.id} p={p} i={i} x={x} />
               ))}
+              {projects.length > 0 && <AllProjectsTile i={projects.length} />}
             </motion.ul>
 
             {/* garis progres */}
@@ -297,14 +405,7 @@ export default function Portfolio() {
                 Scroll ↓
               </span>
             </div>
-          </div>
-
-          {/* tirai gelap penyambung dari section Skills */}
-          <motion.div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-[110vh]"
-            style={{ background: DARK, maskImage: veilMask, WebkitMaskImage: veilMask }}
-          />
+          </motion.div>
         </div>
 
         <ViewCursor show={hover} mx={mx} my={my} />

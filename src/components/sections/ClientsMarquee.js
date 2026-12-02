@@ -137,10 +137,11 @@ export default function ClientsMarquee() {
   const sectionRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["end end", "end start"] });
   const sink = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.6 });
-  const sinkY = useTransform(sink, [0, 1], [0, 140]);
-  const sinkScale = useTransform(sink, [0, 1], [1, 0.9]);
-  const sinkOpacity = useTransform(sink, [0, 0.8], [1, 0.25]);
-  const sinkBlur = useTransform(sink, [0.1, 0.9], ["blur(0px)", "blur(6px)"]);
+  // baru tenggelam saat marquee sudah lewat bagian atas layar — sebelum itu tetap tajam & terbaca
+  const sinkY = useTransform(sink, [0.6, 1], [0, 100]);
+  const sinkScale = useTransform(sink, [0.6, 1], [1, 0.92]);
+  const sinkOpacity = useTransform(sink, [0.7, 1], [1, 0.3]);
+  const sinkBlur = useTransform(sink, [0.75, 1], ["blur(0px)", "blur(5px)"]);
 
   return (
     <section
