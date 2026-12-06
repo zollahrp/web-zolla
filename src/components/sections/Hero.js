@@ -482,10 +482,11 @@ export default function Hero({ onOpenCV, hold = false }) {
             tidak terlihat berjalan di balik blur — baru diputar sekali setelah preloader selesai. */}
         <div className={`contents ${hold ? "[&>*]:invisible" : ""}`} aria-hidden={hold || undefined}>
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
+          <div className="flex flex-col lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-6">
             {/* ================= KIRI ================= */}
-            <motion.div style={{ y: leftY, opacity: leftOpacity }}>
-              <div className="grid items-start gap-5 sm:grid-cols-[auto_1fr]">
+            {/* mobile: "contents" supaya foto bisa disisipkan di tengah teks (lihat order-*) */}
+            <motion.div style={{ y: leftY, opacity: leftOpacity }} className="contents lg:block">
+              <div className="order-1 grid items-start gap-5 sm:grid-cols-[auto_1fr]">
                 <div className="text-[clamp(3rem,6vw,4.6rem)] font-bold leading-[0.95] tracking-[-0.04em] text-neutral-800">
                   <BlurLetters text="Zolla" delay={0.2} />
                   <BlurLetters text="Perdana" delay={0.4} />
@@ -496,17 +497,17 @@ export default function Hero({ onOpenCV, hold = false }) {
                   vision. Terbiasa menjadi system analyst sekaligus UI/UX designer.&rdquo;
                 </motion.p>
               </div>
-              <motion.p {...blurIn(1.05)} className="mt-5 text-[14px] leading-snug text-neutral-600">
+              <motion.p {...blurIn(1.05)} className="order-3 mt-12 text-[14px] leading-snug lg:mt-5 text-neutral-600">
                 Pengalaman di kompetisi nasional, riset, dan menulis membuat saya
                 terbiasa berpikir analitis dan menyampaikan ide dengan jelas —
                 jadi produk yang saya bangun bukan cuma jalan, tapi juga tepat
                 sasaran.
               </motion.p>
 
-              <motion.h2 {...blurIn(1.2)} className="mt-9 text-[30px] font-bold tracking-tight text-neutral-800">
+              <motion.h2 {...blurIn(1.2)} className="order-4 mt-9 text-[30px] font-bold tracking-tight text-neutral-800">
                 Tech field
               </motion.h2>
-              <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+              <div className="order-5 mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
                 {FIELDS.map(({ Icon, label }, i) => (
                   <motion.div
                     key={label}
@@ -532,17 +533,17 @@ export default function Hero({ onOpenCV, hold = false }) {
                 ))}
               </div>
 
-              <motion.div {...blurIn(1.65)} className="mt-9 flex flex-wrap items-center gap-3">
+              <motion.div {...blurIn(1.65)} className="order-6 mt-9 flex flex-wrap items-center gap-3">
                 <MagneticCTA onClick={onOpenCV} />
                 <PortfolioCTA />
               </motion.div>
             </motion.div>
 
             {/* ================= KANAN: kanvas ala IDE ================= */}
-            <motion.div style={{ y: canvasY, scale: canvasScale }} className="[perspective:1200px]">
+            <motion.div style={{ y: canvasY, scale: canvasScale }} className="order-2 mt-10 [perspective:1200px] lg:order-none lg:mt-0">
               <motion.div
                 style={{ rotateX: tiltX, rotateY: tiltY }}
-                className="relative mx-auto h-[min(640px,max(480px,calc(100svh-150px)))] w-full max-w-[520px]"
+                className="relative mx-auto h-[440px] w-full max-w-[520px] sm:h-[min(640px,max(480px,calc(100svh-150px)))]"
               >
                 {/* kotak seleksi + foto */}
                 <div className="absolute inset-y-0 left-[12%] right-[2%]">

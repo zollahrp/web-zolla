@@ -31,12 +31,16 @@ export default function Navbar() {
   const pathname = usePathname(); // <--- Tambahin ini
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeHash, setActiveHash] = useState("#home");
-  const [hidden, setHidden] = useState(false);
+  // di landing page, navbar disembunyikan selama masih di paling atas
+  const [hidden, setHidden] = useState(pathname === "/");
   const menuOpenRef = useRef(false);
   menuOpenRef.current = isMobileMenuOpen;
 
-  // Sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas atau saat berhenti scroll
+  // Tersembunyi di paling atas; begitu mulai scroll: sembunyi saat scroll ke bawah,
+  // muncul lagi saat scroll ke atas atau saat berhenti scroll
   useEffect(() => {
+    // hanya saat benar-benar di paling atas landing page
+    const inHero = () => pathname === "/" && window.scrollY < 40;
     let lastY = window.scrollY;
     let idle = null;
     const onScroll = () => {
@@ -44,17 +48,21 @@ export default function Navbar() {
       const dy = y - lastY;
       lastY = y;
       clearTimeout(idle);
-      idle = setTimeout(() => setHidden(false), 350);
-      if (menuOpenRef.current || y < 120) return setHidden(false);
+      if (menuOpenRef.current) return setHidden(false);
+      if (inHero()) return setHidden(true);
+      idle = setTimeout(() => setHidden(inHero()), 350);
       if (dy > 4) setHidden(true);
       else if (dy < -2) setHidden(false);
     };
+    setHidden(inHero());
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       clearTimeout(idle);
     };
-  }, []);
+  }, [pathname]);
 
   const handleScroll = (id) => {
     if (typeof window === "undefined") return;
