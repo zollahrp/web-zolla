@@ -10,6 +10,7 @@ import {
   FiBriefcase,
   FiEdit2,
   FiBookOpen,
+  FiCode,
 } from "react-icons/fi";
 
 const navItems = [
@@ -50,6 +51,16 @@ const navItems = [
         name: "Blogs Post",
         href: "/zaga/blogs",
         icon: <FiBookOpen size={18} />,
+      },
+      {
+        name: "Skills",
+        href: "/zaga/skills",
+        icon: <FiCode size={18} />,
+      },
+      {
+        name: "Pengaturan",
+        href: "/zaga/settings",
+        icon: <FiSettings size={18} />,
       },
     ],
   },

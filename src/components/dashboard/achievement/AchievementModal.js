@@ -23,6 +23,7 @@ export default function AchievementModal({
     event: "",
     date: "",
     logo: "",
+    photo: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -30,15 +31,17 @@ export default function AchievementModal({
   useEffect(() => {
     if (initialData) setForm(initialData);
     else
-      setForm({ type: "kompetisi", title: "", event: "", date: "", logo: "" });
+      setForm({ type: "kompetisi", title: "", event: "", date: "", logo: "", photo: "" });
   }, [initialData, isOpen]);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleDrop = async (acceptedFiles) => {
+  // field: "logo" (logo penyelenggara) atau "photo" (foto hari-H / saat juara)
+  const handleDrop = async (acceptedFiles, field = "logo") => {
     const file = acceptedFiles[0];
+    if (!file) return;
     const fileExt = file.name.split(".").pop();
     const fileName = `${Date.now()}.${fileExt}`;
     const filePath = `${fileName}`;
@@ -57,7 +60,7 @@ export default function AchievementModal({
       .from("achievement-images")
       .getPublicUrl(filePath);
 
-    setForm((prev) => ({ ...prev, logo: data.publicUrl }));
+    setForm((prev) => ({ ...prev, [field]: data.publicUrl }));
   };
 
   const handleSubmit = async (e) => {
@@ -142,7 +145,7 @@ export default function AchievementModal({
             className="input w-full"
           />
 
-          <Dropzone onDrop={handleDrop} accept={{ "image/*": [] }}>
+          <Dropzone onDrop={(files) => handleDrop(files, "logo")} accept={{ "image/*": [] }}>
             {({ getRootProps, getInputProps }) => (
               <div
                 {...getRootProps()}
@@ -161,6 +164,32 @@ export default function AchievementModal({
               </div>
             )}
           </Dropzone>
+
+          {/* foto hari-H: tampil besar di section Pencapaian (kalau kosong, logo yang dipakai) */}
+          <Dropzone onDrop={(files) => handleDrop(files, "photo")} accept={{ "image/*": [] }}>
+            {({ getRootProps, getInputProps }) => (
+              <div
+                {...getRootProps()}
+                className="relative border border-dashed p-3 text-sm text-center text-gray-500 cursor-pointer rounded hover:bg-gray-50"
+              >
+                <input {...getInputProps()} />
+                {form.photo ? (
+                  <img src={form.photo} alt="preview foto" className="mx-auto h-28 rounded object-cover" />
+                ) : (
+                  <p>Foto hari-H / saat juara (opsional) — drag & drop atau klik</p>
+                )}
+              </div>
+            )}
+          </Dropzone>
+          {form.photo && (
+            <button
+              type="button"
+              onClick={() => setForm((prev) => ({ ...prev, photo: "" }))}
+              className="-mt-1 text-xs text-red-500 hover:underline"
+            >
+              Hapus foto
+            </button>
+          )}
 
           <div className="flex justify-end gap-2">
             <button

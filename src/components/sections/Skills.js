@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
 import {
   MotionConfig,
@@ -13,30 +13,8 @@ import {
   useTransform,
   useVelocity,
 } from "motion/react";
-import { FaJava } from "react-icons/fa";
-import {
-  SiHtml5,
-  SiCss3,
-  SiJavascript,
-  SiPhp,
-  SiReact,
-  SiNextdotjs,
-  SiUnity,
-  SiLaravel,
-  SiTailwindcss,
-  SiFigma,
-  SiCanva,
-  SiAdobeaftereffects,
-  SiAdobepremierepro,
-  SiAdobephotoshop,
-  SiPython,
-  SiFlutter,
-  SiTensorflow,
-  SiPytorch,
-  SiOpencv,
-} from "react-icons/si";
-import { TbReportSearch, TbBulb, TbPresentation, TbLayoutBoard } from "react-icons/tb";
-import { MdOutlineMenuBook } from "react-icons/md";
+import { supabase } from "@/lib/supabaseClient";
+import { DEFAULT_SKILLS, SkillIcon, groupSkills } from "@/lib/skillIcons";
 
 const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], display: "swap" });
@@ -45,40 +23,7 @@ const ORANGE = "#EE4D1B";
 const EASE = [0.16, 1, 0.3, 1];
 const COPIES = 3;
 
-// warna = warna asli ikon, muncul saat pil di-hover
-const ROWS = [
-  [
-    { name: "HTML", Icon: SiHtml5, color: "#E34F26" },
-    { name: "CSS", Icon: SiCss3, color: "#1572B6" },
-    { name: "JavaScript", Icon: SiJavascript, color: "#F7DF1E" },
-    { name: "PHP", Icon: SiPhp, color: "#777BB4" },
-    { name: "Java", Icon: FaJava, color: "#F89820" },
-    { name: "Python", Icon: SiPython, color: "#FFD43B" },
-    { name: "React JS", Icon: SiReact, color: "#61DAFB" },
-    { name: "Next JS", Icon: SiNextdotjs, color: "#FFFFFF" },
-    { name: "Laravel", Icon: SiLaravel, color: "#FF2D20" },
-    { name: "Flutter", Icon: SiFlutter, color: "#54C5F8" },
-  ],
-  [
-    { name: "Tailwind", Icon: SiTailwindcss, color: "#38BDF8" },
-    { name: "Figma", Icon: SiFigma, color: "#F24E1E" },
-    { name: "Canva", Icon: SiCanva, color: "#00C4CC" },
-    { name: "After Effects", Icon: SiAdobeaftereffects, color: "#9999FF" },
-    { name: "Premiere Pro", Icon: SiAdobepremierepro, color: "#9999FF" },
-    { name: "Photoshop", Icon: SiAdobephotoshop, color: "#31A8FF" },
-    { name: "Unity", Icon: SiUnity, color: "#FFFFFF" },
-    { name: "TensorFlow", Icon: SiTensorflow, color: "#FF6F00" },
-    { name: "PyTorch", Icon: SiPytorch, color: "#EE4C2C" },
-    { name: "OpenCV", Icon: SiOpencv, color: "#5C3EE8" },
-  ],
-  [
-    { name: "Research", Icon: TbReportSearch, color: "#FBBF24" },
-    { name: "Critical Thinking", Icon: TbBulb, color: "#FACC15" },
-    { name: "Scientific Writing", Icon: MdOutlineMenuBook, color: "#A5B4FC" },
-    { name: "Business Model Canvas", Icon: TbLayoutBoard, color: "#34D399" },
-    { name: "Pitching", Icon: TbPresentation, color: "#F472B6" },
-  ],
-];
+// data pil diambil dari tabel `skills` (dashboard /zaga/skills); bawaannya ada di lib/skillIcons
 
 const wrap = (min, max, v) => {
   const r = max - min;
@@ -86,7 +31,7 @@ const wrap = (min, max, v) => {
 };
 
 function Pill({ skill }) {
-  const { name, Icon, color } = skill;
+  const { name, icon, color } = skill;
   return (
     <li className="skill-pill group/pill relative flex shrink-0 cursor-default items-center gap-3 overflow-hidden rounded-full border border-white/12 bg-white/[0.03] px-6 py-3.5 text-white/85 transition-[background-color,border-color,color,scale,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.06] hover:border-transparent hover:text-white hover:shadow-[0_10px_40px_-8px_rgba(238,77,27,0.7)] sm:px-7 sm:py-4">
       {/* isi oranye yang "mengembang" dari tengah saat hover */}
@@ -97,10 +42,11 @@ function Pill({ skill }) {
       />
       {/* ikon: abu-abu → warna asli dalam lingkaran gelap saat hover */}
       <span className="relative grid h-8 w-8 place-items-center rounded-full bg-white/[0.06] transition-colors duration-500 group-hover/pill:bg-[#0A0F1C]">
-        <Icon
+        <SkillIcon
+          icon={icon}
           size={17}
           className="text-white/45 transition-[color,rotate] duration-500 group-hover/pill:-rotate-12 group-hover/pill:[color:var(--c)]"
-          style={{ "--c": color }}
+          style={{ "--c": color || "#FFFFFF" }}
         />
       </span>
       <span className="relative whitespace-nowrap text-[17px] font-semibold tracking-[-0.01em] sm:text-[20px]">
@@ -150,6 +96,20 @@ function SkillRow({ list, baseVelocity }) {
 }
 
 export default function Skills() {
+  const [rows, setRows] = useState(() => groupSkills(DEFAULT_SKILLS));
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from("skills")
+      .select("*")
+      .then(({ data, error }) => {
+        if (alive && !error && Array.isArray(data) && data.length) setRows(groupSkills(data));
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   // Saat lembaran terang Portfolio naik, isi Skills "tenggelam": turun pelan, mengecil, meredup, blur.
   const reduce = useReducedMotion();
   const sectionRef = useRef(null);
@@ -214,7 +174,7 @@ export default function Skills() {
 
         {/* 3 baris berganti arah: kanan, kiri, kanan */}
         <div className="skills-marquee relative flex flex-col gap-3 sm:gap-4">
-          {ROWS.map((row, i) => (
+          {rows.map((row, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, x: i % 2 ? 80 : -80, filter: "blur(10px)" }}

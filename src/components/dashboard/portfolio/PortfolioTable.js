@@ -149,7 +149,14 @@ export default function PortfolioTable() {
                     className="w-16 h-16 object-cover rounded"
                   />
                 </td>
-                <td className="p-4">{item.title}</td>
+                <td className="p-4">
+                  {item.title}
+                  {item.featured && (
+                    <span className="ml-2 inline-block rounded-full bg-[#FD853A]/15 px-2 py-0.5 text-[11px] font-semibold text-[#e56e20]">
+                      ★ Pilihan {item.featured_order ?? ""}
+                    </span>
+                  )}
+                </td>
                 <td className="p-4">{item.desc}</td>
                 <td className="p-4">
                   <div className="flex flex-wrap gap-1">

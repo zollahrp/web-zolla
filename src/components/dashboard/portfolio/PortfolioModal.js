@@ -21,6 +21,8 @@ export default function PortfolioModal({
     image: [],
     tech: [],
     link: "",
+    featured: false,
+    featured_order: "",
   });
 
   const [allCategories, setAllCategories] = useState([
@@ -71,6 +73,8 @@ export default function PortfolioModal({
           tech: Array.isArray(initialData.tech) ? initialData.tech : [],
           id: initialData.id, 
           link: initialData.link || "",
+          featured: !!initialData.featured,
+          featured_order: initialData.featured_order ?? "",
         });
       } else {
         setForm({
@@ -81,6 +85,8 @@ export default function PortfolioModal({
           image: [],
           tech: [],
           link: "",
+          featured: false,
+          featured_order: "",
         });
       }
     }
@@ -177,6 +183,8 @@ export default function PortfolioModal({
       tech: Array.isArray(form.tech) ? form.tech : [],
       image: [...oldImages, ...uploadedUrls],
       link: form.link || "",
+      featured: !!form.featured,
+      featured_order: form.featured && form.featured_order !== "" ? Number(form.featured_order) : null,
     };
 
     try {
@@ -323,6 +331,31 @@ export default function PortfolioModal({
             placeholder="Tautan proyek (optional)"
             className="input w-full"
           />
+
+          {/* Proyek Pilihan di beranda */}
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-orange-200 bg-orange-50/60 p-3">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={!!form.featured}
+                onChange={(e) => setForm((prev) => ({ ...prev, featured: e.target.checked }))}
+              />
+              Tampilkan di &ldquo;Proyek Pilihan&rdquo; (beranda)
+            </label>
+            {form.featured && (
+              <label className="flex items-center gap-2 text-sm text-gray-600">
+                Urutan
+                <input
+                  type="number"
+                  min="1"
+                  value={form.featured_order}
+                  onChange={(e) => setForm((prev) => ({ ...prev, featured_order: e.target.value }))}
+                  placeholder="1"
+                  className="input !w-20 !py-1"
+                />
+              </label>
+            )}
+          </div>
 
           {/* Upload Gambar */}
           <div>

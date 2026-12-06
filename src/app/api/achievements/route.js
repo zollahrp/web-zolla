@@ -28,7 +28,7 @@ export async function GET() {
 export async function POST(req) {
   try {
     const body = await req.json();
-    const { type, title, event, date, logo } = body;
+    const { type, title, event, date, logo, photo } = body;
 
     if (!type || !title || !event || !date) {
       return new Response(
@@ -39,10 +39,14 @@ export async function POST(req) {
       );
     }
 
-    const { data, error } = await supabase
+    const row = { type, title, event, date, logo };
+    let { data, error } = await supabase
       .from("achievements")
-      .insert([{ type, title, event, date, logo }])
+      .insert([photo ? { ...row, photo } : row])
       .select(); // penting! agar data[0] nggak undefined
+    // kolom photo belum dibuat (SQL supabase/dinamis.sql belum dijalankan) → simpan tanpa foto
+    if (error && photo && /photo/.test(error.message))
+      ({ data, error } = await supabase.from("achievements").insert([row]).select());
 
     if (error) {
       return new Response(JSON.stringify({ error: error.message }), {
@@ -64,7 +68,7 @@ export async function POST(req) {
 // ✅ Update data
 export async function PUT(req) {
   const body = await req.json();
-  const { id, type, title, event, date, logo } = body;
+  const { id, type, title, event, date, logo, photo } = body;
 
   if (!id || !type || !title || !event || !date) {
     return new Response(JSON.stringify({ error: "Field wajib tidak lengkap." }), {
@@ -72,11 +76,13 @@ export async function PUT(req) {
     });
   }
 
-  const { data, error } = await supabase
-    .from("achievements")
-    .update({ type, title, event, date, logo })
-    .eq("id", id)
-    .select(); // ⬅️ penting! agar data[0] terisi
+  const row = { type, title, event, date, logo };
+  // photo: undefined = tidak diubah, "" / null = dihapus
+  const withPhoto = photo === undefined ? row : { ...row, photo: photo || null };
+  let { data, error } = await supabase.from("achievements").update(withPhoto).eq("id", id).select(); // ⬅️ penting! agar data[0] terisi
+  // kolom photo belum dibuat (SQL supabase/dinamis.sql belum dijalankan) → simpan tanpa foto
+  if (error && /photo/.test(error.message))
+    ({ data, error } = await supabase.from("achievements").update(row).eq("id", id).select());
 
   if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
 

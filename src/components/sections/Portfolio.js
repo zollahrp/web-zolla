@@ -22,7 +22,7 @@ const ORANGE = "#EE4D1B";
 const EASE = [0.16, 1, 0.3, 1];
 const DARK = "#0A0F1C";
 
-// proyek pilihan, urut sesuai tampilan (dicocokkan dengan judul dari API)
+// cadangan proyek pilihan (dipakai kalau belum ada yang dicentang di dashboard)
 const FEATURED = ["mauna", "gliso", "sikafa", "limbo", "lingkar hijau", "fishco"];
 const SHORT = { mauna: "MAUNA", gliso: "Gliso" }; // judul panjang → nama singkat
 
@@ -31,6 +31,18 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 const yearOf = (d = "") => d.match(/\d{4}(?!.*\d{4})/)?.[0] ?? "";
 
 function pickFeatured(all) {
+  // dipilih dari dashboard (centang "Proyek Pilihan"), urut sesuai kolom featured_order
+  const flagged = all.filter((p) => p.featured);
+  if (flagged.length) {
+    return flagged
+      .sort((a, b) => (a.featured_order ?? 999) - (b.featured_order ?? 999))
+      .map((p) => {
+        const key = FEATURED.find((k) => p.title?.toLowerCase().includes(k));
+        return { ...p, short: (key && SHORT[key]) ?? p.title };
+      });
+  }
+
+  // cadangan kalau belum ada yang dicentang: daftar tetap di bawah
   const usable = all.filter((p) => !(Array.isArray(p.category) && p.category.includes("Tulisan")));
   const picked = FEATURED.map((key) => {
     const p = usable.find((x) => x.title?.toLowerCase().includes(key));

@@ -16,6 +16,7 @@ import {
   IconWorld,
 } from "@tabler/icons-react";
 import { LOGO_PATHS } from "./Preloader";
+import { toWaNumber, useSiteSettings } from "@/lib/siteSettings";
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], display: "swap" });
@@ -167,6 +168,8 @@ const PATHS = [
 ];
 
 export default function CtaSection() {
+  const settings = useSiteSettings(); // diatur di dashboard (/zaga/settings)
+  const waHref = `https://wa.me/${toWaNumber(settings.whatsapp)}?text=${encodeURIComponent("Halo Zolla, saya ingin diskusi soal proyek.")}`;
   const ref = useRef(null);
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -326,11 +329,11 @@ export default function CtaSection() {
                   </span>
                 ))}
               </div>
-              <span className="text-[14px] font-medium text-neutral-700">9+ klien &amp; kolaborasi</span>
+              <span className="text-[14px] font-medium text-neutral-700">{settings.clients_count}+ klien &amp; kolaborasi</span>
             </motion.div>
 
             <motion.a
-              href="https://wa.me/6281289326329?text=Halo%20Zolla%2C%20saya%20ingin%20diskusi%20soal%20proyek."
+              href={waHref}
               target="_blank"
               rel="noopener noreferrer"
               className="group relative mt-8 inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-2xl px-9 py-4 text-[16px] font-semibold text-white shadow-[0_20px_40px_-12px_rgba(238,77,27,0.65)] sm:text-[17px]"

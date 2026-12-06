@@ -33,12 +33,14 @@ export async function PUT(req, { params }) {
   const { id } = params;
   const body = await req.json();
 
-  const { title, desc, category, date, tech, link, image } = body;
+  const { title, desc, category, date, tech, link, image, featured, featured_order } = body;
 
-  const { error } = await supabase
-    .from("portfolio")
-    .update({ title, desc, category, date, tech, image, link }) // tambahin `link`
-    .eq("id", id);
+  const row = { title, desc, category, date, tech, image, link }; // tambahin `link`
+  const extra = featured === undefined ? {} : { featured: !!featured, featured_order: featured_order ?? null };
+
+  let { error } = await supabase.from("portfolio").update({ ...row, ...extra }).eq("id", id);
+  // kolom featured belum dibuat (SQL supabase/dinamis.sql belum dijalankan) → simpan tanpa itu
+  if (error && /featured/.test(error.message)) ({ error } = await supabase.from("portfolio").update(row).eq("id", id));
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

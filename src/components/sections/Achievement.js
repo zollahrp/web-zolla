@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
 import {
   AnimatePresence,
@@ -23,7 +24,6 @@ const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.
 
 const ORANGE = "#EE4D1B";
 const EASE = [0.16, 1, 0.3, 1];
-const COMPETITIONS_JOINED = 24; // jumlah kompetisi yang pernah diikuti (dari profil)
 const STEP_VH = 75; // panjang scroll per prestasi
 
 const MONTHS = ["januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september", "oktober", "november", "desember"];
@@ -159,6 +159,8 @@ const BG_SPOTS = [
 ];
 
 export default function Achievement() {
+  // jumlah kompetisi yang pernah diikuti — diatur di dashboard (/zaga/settings)
+  const competitionsJoined = Number(useSiteSettings().competitions_joined) || 0;
   const [items, setItems] = useState([]);
   const [active, setActive] = useState(0);
   const trackRef = useRef(null);
@@ -236,7 +238,7 @@ export default function Achievement() {
               </h2>
               <div className="mt-6 hidden gap-7 sm:flex">
                 <Stat value={winners} label="Juara & Top" accent />
-                <Stat value={COMPETITIONS_JOINED} label="Kompetisi" />
+                <Stat value={competitionsJoined} label="Kompetisi" />
                 <Stat value={items.length} label="Penghargaan" />
               </div>
             </div>

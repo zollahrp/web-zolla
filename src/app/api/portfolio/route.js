@@ -6,9 +6,9 @@ export async function POST(req) {
     const body = await req.json();
     console.log("Body diterima:", body);
 
-    const { title, desc, category, date, tech, image, link } = body;
+    const { title, desc, category, date, tech, image, link, featured, featured_order } = body;
 
-    const { error } = await supabase.from("portfolio").insert({
+    const row = {
       title,
       desc,
       category,
@@ -16,7 +16,12 @@ export async function POST(req) {
       tech: Array.isArray(tech) ? tech : [],
       image: Array.isArray(image) ? image : [],
       link, // tambahin link di insert
-    });
+    };
+    const extra = featured === undefined ? {} : { featured: !!featured, featured_order: featured_order ?? null };
+
+    let { error } = await supabase.from("portfolio").insert({ ...row, ...extra });
+    // kolom featured belum dibuat (SQL supabase/dinamis.sql belum dijalankan) → simpan tanpa itu
+    if (error && /featured/.test(error.message)) ({ error } = await supabase.from("portfolio").insert(row));
 
     if (error) {
       return Response.json({ error: error.message }, { status: 500 });
