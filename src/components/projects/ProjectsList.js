@@ -1,5 +1,6 @@
 "use client";
 
+import SkeletonImage from "@/components/ui/SkeletonImage";
 import Image from "next/image";
 import { Bebas_Neue } from "next/font/google";
 import { motion } from "motion/react";
@@ -57,7 +58,7 @@ function Card({ p, i }) {
         {/* gambar: sampul, berganti ke gambar kedua saat hover */}
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-neutral-200 shadow-[0_30px_60px_-30px_rgba(15,23,42,0.45)] ring-1 ring-black/5">
           {cover && (
-            <Image
+            <SkeletonImage
               src={cover}
               alt={title}
               fill

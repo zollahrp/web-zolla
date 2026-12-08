@@ -319,3 +319,24 @@ html, body {
     background:#FD853A !important;
     opacity:1;
 }
+/* Skeleton berkilau selama gambar / data dimuat */
+.skeleton,
+.skeleton-dark {
+  background-size: 220% 100%;
+  animation: skeleton-shine 1.4s ease-in-out infinite;
+}
+.skeleton {
+  background-color: #e5e7eb;
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0) 70%);
+}
+.skeleton-dark {
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0) 70%);
+}
+@keyframes skeleton-shine {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .skeleton-dark { animation: none; }
+}

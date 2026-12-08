@@ -102,22 +102,50 @@ function ClientLogo({ client }) {
  * diberi nama di sampingnya — senada dengan klien tanpa logo.
  */
 function LogoImage({ src, name }) {
-  const [wide, setWide] = useState(null); // null = belum tahu bentuknya
+  const [wide, setWide] = useState(null); // null = belum dimuat / belum tahu bentuknya
   return (
-    <span className="flex items-center gap-2.5" title={name}>
+    <span className="relative flex items-center gap-2.5" title={name}>
+      {/* skeleton selama logo dimuat */}
+      {wide === null && (
+        <span aria-hidden className="flex items-center gap-2.5">
+          <span className="skeleton h-10 w-10 rounded-full" />
+          <span className="skeleton h-4 w-24 rounded-full" />
+        </span>
+      )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
         alt={name}
-        loading="lazy"
+        decoding="async"
         draggable={false}
+        ref={(el) => {
+          // logo dari cache bisa sudah selesai sebelum React memasang onLoad
+          if (el && el.complete && el.naturalWidth && wide === null) setWide(el.naturalWidth / el.naturalHeight >= 1.8);
+        }}
         onLoad={(e) => setWide(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight >= 1.8)}
-        className={`w-auto object-contain ${wide ? "h-9 max-w-[170px]" : "h-10 max-w-[64px]"}`}
+        onError={() => setWide(false)}
+        className={`w-auto object-contain transition-opacity duration-500 ${
+          wide === null ? "absolute h-10 opacity-0" : wide ? "h-9 max-w-[170px] opacity-100" : "h-10 max-w-[64px] opacity-100"
+        }`}
       />
       {wide === false && (
         <span className="whitespace-nowrap text-[17px] font-bold leading-none tracking-[-0.02em] text-neutral-800">{name}</span>
       )}
     </span>
+  );
+}
+
+/* Barisan skeleton selama daftar klien diambil dari database */
+function SkeletonRow() {
+  return (
+    <div className="clients-row flex justify-center gap-14 overflow-hidden py-4" aria-hidden>
+      {Array.from({ length: 8 }, (_, i) => (
+        <span key={i} className="flex shrink-0 items-center gap-2.5">
+          <span className="skeleton h-10 w-10 rounded-full" />
+          <span className="skeleton h-4 rounded-full" style={{ width: `${70 + ((i * 37) % 60)}px` }} />
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -166,7 +194,8 @@ export default function ClientsMarquee() {
   const t = useT();
   const reduce = useReducedMotionSafe();
   // dari dashboard; kalau tabel belum ada / kosong → daftar bawaan
-  const fromDb = useClients();
+  const fromDb = useClients(); // undefined = masih memuat
+  const loading = fromDb === undefined;
   const list = fromDb && fromDb.length ? fromDb : CLIENTS;
 
   // Saat lembaran gelap Services naik, marquee "tenggelam": turun pelan, mengecil, meredup, blur.
@@ -211,8 +240,17 @@ export default function ClientsMarquee() {
         transition={{ duration: 1.2, ease: EASE, delay: 0.1 }}
       >
         {/* baris atas ke kiri, baris bawah ke kanan */}
-        <VelocityRow list={list} baseVelocity={-2.2} reduce={reduce} />
-        <VelocityRow list={[...list].reverse()} baseVelocity={2.2} reduce={reduce} />
+        {loading ? (
+          <>
+            <SkeletonRow />
+            <SkeletonRow />
+          </>
+        ) : (
+          <>
+            <VelocityRow list={list} baseVelocity={-2.2} reduce={reduce} />
+            <VelocityRow list={[...list].reverse()} baseVelocity={2.2} reduce={reduce} />
+          </>
+        )}
       </motion.div>
       </motion.div>
     </section>

@@ -19,8 +19,9 @@ export function fetchClients() {
   return cache;
 }
 
+/** undefined = masih memuat · null = tabel belum ada / gagal · [] / [...] = data */
 export function useClients() {
-  const [clients, setClients] = useState(null);
+  const [clients, setClients] = useState(undefined);
   useEffect(() => {
     let alive = true;
     fetchClients().then((c) => alive && setClients(c));

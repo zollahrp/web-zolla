@@ -1,7 +1,7 @@
 "use client";
+import SkeletonImage from "@/components/ui/SkeletonImage";
 import { localHref, translateCategory, useLocale, useT } from "@/lib/i18n";
 
-import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
 import { rememberScroll } from "@/lib/returnScroll";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -119,7 +119,7 @@ function Card({ p, i, x }) {
         <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-neutral-200 shadow-[0_30px_60px_-30px_rgba(15,23,42,0.45)] ring-1 ring-black/5">
           {p.image?.[0] && (
             <motion.div className="absolute inset-0" style={{ scale: imgScale, x: imgX }}>
-              <Image
+              <SkeletonImage
                 src={p.image[0]}
                 alt={p.title}
                 fill
@@ -141,6 +141,19 @@ function Card({ p, i, x }) {
         </motion.div>
       </motion.a>
     </motion.li>
+  );
+}
+
+/* Kartu kosong berkilau selama daftar proyek diambil */
+function SkeletonCard() {
+  return (
+    <li className="w-[78vw] shrink-0 sm:w-[min(34vw,480px)]" aria-hidden>
+      <div className="skeleton aspect-[4/3] rounded-2xl" />
+      <div className="mt-4 flex items-end justify-between gap-4">
+        <span className="skeleton h-9 w-1/2 rounded-md" />
+        <span className="skeleton mb-1 h-3 w-24 rounded-full" />
+      </div>
+    </li>
   );
 }
 
@@ -264,7 +277,9 @@ function ViewCursor({ show, mx, my }) {
 export default function Portfolio() {
   const t = useT();
   const locale = useLocale();
-  const [projects, setProjects] = useState([]);
+  const [projectsRaw, setProjects] = useState(null); // null = masih memuat
+  const loadingProjects = projectsRaw === null;
+  const projects = projectsRaw || [];
   const [hover, setHover] = useState(false);
   const [dist, setDist] = useState(0); // jarak geser horizontal (px)
   const trackRef = useRef(null);
@@ -277,7 +292,7 @@ export default function Portfolio() {
     fetch("/api/portfolio")
       .then((r) => (r.ok ? r.json() : []))
       .then((all) => alive && Array.isArray(all) && setProjects(pickFeatured(all)))
-      .catch(() => {});
+      .catch(() => alive && setProjects([]));
     return () => {
       alive = false;
     };
@@ -292,7 +307,7 @@ export default function Portfolio() {
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [projects.length]);
+  }, [projects.length, loadingProjects]);
 
   // hover dicek dari elemen di bawah kursor, juga saat scroll (mouse diam tapi kartu bergeser),
   // supaya label tidak "nyangkut" di section lain
@@ -426,9 +441,9 @@ export default function Portfolio() {
               className="flex w-max items-start gap-[6vw] px-5 py-6 sm:gap-[4.5vw] sm:px-8 lg:px-16"
               style={{ x }}
             >
-              {projects.map((p, i) => (
-                <Card key={p.id} p={p} i={i} x={x} />
-              ))}
+              {loadingProjects
+                ? Array.from({ length: 4 }, (_, i) => <SkeletonCard key={i} />)
+                : projects.map((p, i) => <Card key={p.id} p={p} i={i} x={x} />)}
               {projects.length > 0 && <AllProjectsTile i={projects.length} />}
             </motion.ul>
 

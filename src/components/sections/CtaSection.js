@@ -1,4 +1,5 @@
 "use client";
+import SkeletonImage from "@/components/ui/SkeletonImage";
 import { useT } from "@/lib/i18n";
 
 import Image from "next/image";
@@ -346,7 +347,7 @@ export default function CtaSection() {
                       .slice(0, 4)
                       .map((c) => (
                         <span key={c.id} title={c.name} className="relative h-8 w-8 overflow-hidden rounded-full bg-white ring-2 ring-[#F5F6FA]">
-                          <Image src={c.logo} alt={c.name} fill sizes="32px" className="object-contain p-1" />
+                          <SkeletonImage src={c.logo} alt={c.name} fill sizes="32px" className="object-contain p-1" />
                         </span>
                       ))
                   : TRUST.map(({ Icon, color }, i) => (
@@ -355,7 +356,7 @@ export default function CtaSection() {
                       </span>
                     ))}
               </div>
-              <span className="text-[14px] font-medium text-neutral-700">{clientsCount}+ {t({ id: "tempat kerja & kolaborasi", en: "workplaces & collaborations" })}</span>
+              <span className="text-[14px] font-medium text-neutral-700">{clients === undefined ? <span className="skeleton inline-block h-3.5 w-5 translate-y-0.5 rounded" /> : clientsCount}+ {t({ id: "tempat kerja & kolaborasi", en: "workplaces & collaborations" })}</span>
             </motion.div>
 
             <motion.a

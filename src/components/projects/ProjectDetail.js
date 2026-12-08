@@ -1,5 +1,6 @@
 "use client";
 
+import SkeletonImage from "@/components/ui/SkeletonImage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -174,7 +175,7 @@ export default function ProjectDetail({ id }) {
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 1, ease: EASE, delay: i === 0 ? 0.4 : (i % 2) * 0.08 }}
             >
-              <Image
+              <SkeletonImage
                 src={src}
                 alt={`${title} — ${i + 1}`}
                 fill
@@ -375,7 +376,16 @@ function Lightbox({ images, index, setIndex, title }) {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4, ease: EASE }}
       >
-        <Image src={images[index]} alt={`${title} — ${index + 1}`} fill sizes="100vw" className="object-contain" />
+        <SkeletonImage
+          key={images[index]}
+          dark
+          skeletonClassName="m-auto h-1/2 w-3/4 rounded-2xl"
+          src={images[index]}
+          alt={`${title} — ${index + 1}`}
+          fill
+          sizes="100vw"
+          className="object-contain"
+        />
       </motion.div>
 
       <button

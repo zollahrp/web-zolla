@@ -1,4 +1,5 @@
 "use client";
+import SkeletonImage from "@/components/ui/SkeletonImage";
 import { pick, translateDate, useLocale, useT } from "@/lib/i18n";
 
 import Image from "next/image";
@@ -93,7 +94,7 @@ function DepthPhoto({ a, k, t }) {
     >
       <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-gradient-to-br from-slate-100 to-slate-300 shadow-[0_40px_80px_-30px_rgba(15,23,42,0.45)] ring-1 ring-black/5">
         {photoOf(a) && (
-          <Image
+          <SkeletonImage
             src={photoOf(a)}
             alt={pick(a, "title", locale)}
             fill
@@ -174,7 +175,9 @@ export default function Achievement() {
   const locale = useLocale();
   // jumlah kompetisi yang pernah diikuti — diatur di dashboard (/zaga/settings)
   const competitionsJoined = Number(useSiteSettings().competitions_joined) || 0;
-  const [items, setItems] = useState([]);
+  const [itemsRaw, setItems] = useState(null); // null = masih memuat
+  const loadingItems = itemsRaw === null;
+  const items = itemsRaw || [];
   const [active, setActive] = useState(0);
   const trackRef = useRef(null);
 
@@ -184,7 +187,7 @@ export default function Achievement() {
       .select("*")
       .then(({ data, error }) => {
         // urut dari yang terbaru → paling lama (scroll ke bawah = mundur dalam waktu)
-        if (!error && data) setItems([...data].sort((a, b) => dateValue(b.date) - dateValue(a.date)));
+        setItems(!error && data ? [...data].sort((a, b) => dateValue(b.date) - dateValue(a.date)) : []);
       });
   }, []);
 
@@ -258,13 +261,27 @@ export default function Achievement() {
 
             {/* panggung foto */}
             <div className="absolute inset-0 top-[6%] sm:top-[8%]">
-              {items.map((a, k) => (
-                <DepthPhoto key={a.id} a={a} k={k} t={t} />
-              ))}
+              {loadingItems ? (
+                // kartu kosong berkilau di posisi foto aktif selama data dimuat
+                <div
+                  aria-hidden
+                  className="skeleton absolute left-1/2 top-1/2 -ml-[41vw] -mt-[25.6vw] aspect-[16/10] w-[82vw] rounded-xl sm:-ml-[min(18vw,270px)] sm:-mt-[min(11.25vw,169px)] sm:w-[min(36vw,540px)]"
+                />
+              ) : (
+                items.map((a, k) => <DepthPhoto key={a.id} a={a} k={k} t={t} />)
+              )}
             </div>
 
             {/* keterangan di samping foto aktif */}
             <div className="absolute inset-x-5 bottom-[8%] z-[120] sm:inset-x-auto sm:bottom-auto sm:left-[74%] sm:right-[6%] sm:top-[46%]">
+              {loadingItems && (
+                <div aria-hidden className="space-y-3">
+                  <span className="skeleton block h-9 w-4/5 rounded-md" />
+                  <span className="skeleton block h-9 w-3/5 rounded-md" />
+                  <span className="skeleton mt-5 block h-3.5 w-2/3 rounded-full" />
+                  <span className="skeleton block h-3 w-1/3 rounded-full" />
+                </div>
+              )}
               <AnimatePresence mode="wait">
                 {cur && (
                   <motion.div key={cur.id} initial="hide" animate="show" exit="out">
