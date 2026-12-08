@@ -1,255 +1,119 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/pagination";
-import { useRouter } from "next/navigation";
-import { useLocale, useT, localHref, pick, translateDate, translateCategory } from "@/lib/i18n";
-import {
-  FaReact,
-  FaFigma,
-  FaHtml5,
-  FaCss3Alt,
-  FaJsSquare,
-  FaNode,
-} from "react-icons/fa";
-import { SiNextdotjs, SiTailwindcss } from "react-icons/si";
+import { Bebas_Neue } from "next/font/google";
+import { motion } from "motion/react";
+import Link from "next/link";
+import { useLocale, useT, pick, translateDate, translateCategory, localHref } from "@/lib/i18n";
 
-const iconMap = {
-  react: <FaReact className="text-[#61DBFB]" size={20} />,
-  figma: <FaFigma className="text-[#A259FF]" size={20} />,
-  html: <FaHtml5 className="text-[#e34c26]" size={20} />,
-  css: <FaCss3Alt className="text-[#264de4]" size={20} />,
-  js: <FaJsSquare className="text-[#f7df1e]" size={20} />,
-  next: <SiNextdotjs className="text-black" size={20} />,
-  node: <FaNode className="text-[#3C873A]" size={20} />,
-  tailwind: <SiTailwindcss className="text-[#38B2AC]" size={20} />,
-};
+const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
+const EASE = [0.16, 1, 0.3, 1];
 
-const getIcon = (tech) =>
-  iconMap[tech.toLowerCase()] || (
-    <span className="text-sm bg-white/70 px-2 rounded-full">
-      {tech.toUpperCase()}
-    </span>
+const yearOf = (d = "") => d.match(/\d{4}(?!.*\d{4})/)?.[0] ?? "";
+
+/** Grid kartu proyek (gaya sama dengan galeri "Proyek Pilihan" di beranda). */
+export default function ProjectsList({ projects }) {
+  return (
+    <motion.ul
+      className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:gap-x-12 lg:gap-y-20"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+    >
+      {projects.map((p, i) => (
+        <Card key={p.id} p={p} i={i} />
+      ))}
+    </motion.ul>
   );
+}
 
-const categories = ["Semua", "Website", "Mobile App", "UI/UX", "Tulisan"];
-
-export default function ProjectsList({ selectedCategory, searchQuery }) {
-  // const [selected, setSelected] = useState("Semua");
-  const [projects, setProjects] = useState([]);
-  const router = useRouter();
+function Card({ p, i }) {
   const locale = useLocale();
   const t = useT();
-
-  useEffect(() => {
-    const fetchProjects = async () => {
-      const res = await fetch("/api/portfolio");
-      const data = await res.json();
-
-      const parseDate = (dateString) => {
-        const monthMap = {
-          Januari: 0,
-          Februari: 1,
-          Maret: 2,
-          April: 3,
-          Mei: 4,
-          Juni: 5,
-          Juli: 6,
-          Agustus: 7,
-          September: 8,
-          Oktober: 9,
-          November: 10,
-          Desember: 11,
-        };
-
-        if (!dateString) return new Date(0);
-
-        const parts = dateString.includes("–")
-          ? dateString.split("–")
-          : dateString.includes("-")
-            ? dateString.split("-")
-            : [dateString, dateString];
-
-        const startPart = parts[0].trim();
-        const [monthStr, yearStr] = startPart.split(" ");
-        const month = monthMap[monthStr];
-        const year = parseInt(yearStr);
-
-        if (isNaN(month) || isNaN(year)) return new Date(0);
-        return new Date(year, month);
-      };
-
-      const sorted = data
-        .filter((item) => item.date)
-        .sort((a, b) => parseDate(b.date) - parseDate(a.date));
-
-      setProjects(sorted);
-    };
-
-    fetchProjects();
-  }, []);
-
-  const filteredProjects = projects.filter((project) => {
-    const matchCategory =
-      selectedCategory === "Semua" ||
-      (Array.isArray(project.category)
-        ? project.category.includes(selectedCategory)
-        : project.category === selectedCategory);
-
-    const keyword = (searchQuery || "").toLowerCase();
-
-    const matchSearch =
-      project.title?.toLowerCase().includes(keyword) ||
-      project.desc?.toLowerCase().includes(keyword) ||
-      project.title_en?.toLowerCase().includes(keyword) ||
-      project.desc_en?.toLowerCase().includes(keyword) ||
-      project.tech?.join(" ").toLowerCase().includes(keyword) ||
-      project.category?.join(" ").toLowerCase().includes(keyword);
-
-    return matchCategory && matchSearch;
-  });
-
-  const getIcon = (tech) =>
-    iconMap[tech.toLowerCase()] || (
-      <span className="text-sm bg-white/70 px-2 rounded-full">
-        {tech.toUpperCase()}
-      </span>
-    );
+  const title = pick(p, "title", locale);
+  const desc = pick(p, "desc", locale);
+  const cats = (Array.isArray(p.category) ? p.category : [p.category].filter(Boolean)).map((c) => translateCategory(c, locale));
+  const [cover, hover] = p.image || [];
 
   return (
-    <section className="max-w-screen-md mx-auto px-6 flex flex-col gap-16 pt-0">
-      {/* Filter
-      <div className="flex flex-wrap justify-center gap-3">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setSelected(cat)}
-            className={`px-4 py-2 rounded-full text-sm transition font-medium ${
-              selected === cat
-                ? "bg-[#FD853A] text-white"
-                : "bg-gray-200 text-black hover:bg-[#FD853A]/80 hover:text-white"
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div> */}
-
-      {/* List of Projects */}
-      {filteredProjects.map((project, idx) => (
-        <div
-          key={project.id}
-          className="flex flex-col gap-4 text-center cursor-pointer"
-          onClick={() => {
-            if (project.link) {
-              window.open(project.link, "_blank");
-            } else {
-              router.push(localHref(`/projects/${project.id}`, locale));
-            }
-          }}
-        >
-          {/* Gambar (Slider) */}
-          <div className="relative w-full aspect-[16/9] overflow-hidden rounded-2xl">
-            <Swiper
-              modules={[Pagination]}
-              spaceBetween={10}
-              slidesPerView={1}
-              pagination={{
-                clickable: true,
-                el: `.swiper-pagination-${idx}`,
-              }}
-              className="w-full h-full"
-            >
-              {(project.image || []).map((img, i) => (
-                <SwiperSlide key={i}>
-                  <div className="relative w-full aspect-[16/9]">
-                    <Image
-                      src={img}
-                      alt={pick(project, "title", locale)}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-
-            {/* Icon Teknologi dalam Gambar */}
-            <div className="absolute bottom-4 left-4 flex gap-2 z-10">
-              {project.tech?.map((tag, i) => (
-                <div
-                  key={i}
-                  className="bg-white/70 backdrop-blur-sm p-2 rounded-full"
-                >
-                  {getIcon(tag)}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Pagination Dot */}
-          <div
-            className={`swiper-pagination-${idx} !relative !mt-3 flex justify-center`}
-          />
-
-          {Array.isArray(project.category) && project.category.length > 0 && (
-            <div className="flex flex-col items-center gap-1">
-              <div className="flex flex-wrap justify-center gap-2">
-                {project.category.map((cat, i) => (
-                  <span
-                    key={i}
-                    className="bg-[#FD853A] text-white font-semibold text-sm px-3 py-1 rounded-full"
-                  >
-                    {translateCategory(cat, locale)}
-                  </span>
-                ))}
-              </div>
-              {/* Tanggal di bawah tag */}
-              <span className="text-sm text-gray-500">{translateDate(project.date, locale)}</span>
-            </div>
+    <motion.li
+      // kartu di kolom kanan turun sedikit → ritme "zig-zag" seperti majalah
+      className={i % 2 === 1 ? "sm:mt-20" : ""}
+      initial={{ opacity: 0, y: 50, filter: "blur(8px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 1, ease: EASE, delay: (i % 2) * 0.08 }}
+    >
+      <Link
+        href={localHref(`/projects/${p.id}`, locale)}
+        onClick={() => {
+          try {
+            sessionStorage.setItem("zolla:from-list", "1"); // supaya "Kembali" di detail = history back
+          } catch {}
+        }}
+        aria-label={`${t({ id: "Lihat detail proyek", en: "View project details" })} ${title}`}
+        className="group block outline-none"
+      >
+        {/* gambar: sampul, berganti ke gambar kedua saat hover */}
+        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-neutral-200 shadow-[0_30px_60px_-30px_rgba(15,23,42,0.45)] ring-1 ring-black/5">
+          {cover && (
+            <Image
+              src={cover}
+              alt={title}
+              fill
+              sizes="(max-width: 640px) 92vw, (max-width: 1280px) 46vw, 600px"
+              className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+            />
           )}
+          {hover && (
+            <Image
+              src={hover}
+              alt=""
+              fill
+              sizes="(max-width: 640px) 92vw, (max-width: 1280px) 46vw, 600px"
+              className="object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
-          {/* Judul + Icon */}
-          <div className="flex justify-center items-center gap-2 mt-1">
-            <h3 className="text-xl font-bold text-[#263650]">
-              {pick(project, "title", locale)}
-            </h3>
-            <div className="bg-[#FD853A] p-2 rounded-full">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="white"
-                className="w-4 h-4"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13.25 4.75L20.25 11.75L13.25 18.75M4 11.75H20.25"
-                />
-              </svg>
-            </div>
-          </div>
-
-          {/* Deskripsi */}
-          <p className="text-sm text-gray-600 max-w-lg mx-auto">
-            {pick(project, "desc", locale)}
-          </p>
-
-          <hr className="border-gray-300 mt-4" />
+          {/* nomor, jumlah gambar & panah */}
+          <span className="absolute left-4 top-4 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-neutral-900 backdrop-blur">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          {(p.image?.length ?? 0) > 1 && (
+            <span className="absolute right-4 top-4 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
+              {p.image.length} {t({ id: "gambar", en: "images" })}
+            </span>
+          )}
+          <span className="absolute bottom-4 right-4 grid h-12 w-12 translate-y-3 place-items-center rounded-full bg-[#EE4D1B] text-lg text-white opacity-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-hover:opacity-100">
+          →
+          </span>
         </div>
-      ))}
 
-      {projects.length > 0 && filteredProjects.length === 0 && (
-        <p className="text-center text-gray-500">
-          {t({ id: "Tidak ada proyek yang cocok.", en: "No matching projects." })}
+        {/* teks */}
+        <div className="mt-5 flex items-start justify-between gap-4">
+          <h2
+            className={`${display.className} line-clamp-2 text-[clamp(1.9rem,3vw,2.6rem)] leading-[0.95] text-neutral-900 transition-colors duration-300 group-hover:text-[#EE4D1B]`}
+          >
+            {title}
+          </h2>
+          <span className="shrink-0 pt-1 text-[12px] font-semibold tabular-nums text-neutral-400">{yearOf(p.date)}</span>
+        </div>
+        <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
+          {cats.join(" · ")}
+          {p.date && <span className="font-medium normal-case tracking-normal text-neutral-400"> — {translateDate(p.date, locale)}</span>}
         </p>
-      )}
-    </section>
+        {desc && <p className="mt-3 line-clamp-2 text-[14px] leading-relaxed text-neutral-600">{desc}</p>}
+        {p.tech?.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-1.5">
+            {p.tech.map((tech) => (
+              <li key={tech} className="rounded-full border border-neutral-900/10 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+                {tech}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Link>
+    </motion.li>
   );
 }
