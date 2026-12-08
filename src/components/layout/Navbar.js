@@ -223,13 +223,14 @@ export default function Navbar() {
           />
           <div className="relative z-20 flex items-center gap-3">
             <LangSwitch pathname={pathname} hash={activeHash} />
+            {/* Tombol Blogs disembunyikan sementara — hapus komentar ini untuk menampilkan lagi
             <NavbarButton
               variant="dark"
               onClick={() => handleScroll("blogs")}
               className="rounded-full px-5 py-2.5 text-[13px] font-medium ring-1 ring-white/25"
             >
               Blogs <span aria-hidden="true" className="ml-1">↗</span>
-            </NavbarButton>
+            </NavbarButton> */}
           </div>
         </NavBody>
 
@@ -266,6 +267,7 @@ export default function Navbar() {
             <div className="flex w-full flex-col gap-4">
               <div className="flex items-center gap-4">
                 <LangSwitch pathname={pathname} hash={activeHash} />
+                {/* Tombol Blogs disembunyikan sementara
                 <NavbarButton
                   variant="primary"
                   onClick={() => handleScroll("blogs")}
@@ -274,7 +276,7 @@ export default function Navbar() {
                   }
                 >
                   Blogs
-                </NavbarButton>
+                </NavbarButton> */}
               </div>
             </div>
           </MobileNavMenu>

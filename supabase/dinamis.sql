@@ -96,3 +96,33 @@ alter table public.achievements add column if not exists title_en text;
 alter table public.achievements add column if not exists event_en text;
 alter table public.experiences add column if not exists position_en text;
 alter table public.experiences add column if not exists division_en text;
+
+-- 8) Klien & kolaborasi (logo berjalan di bawah hero + angka "Dipercaya N+ klien")
+create table if not exists public.clients (
+  id bigint generated always as identity primary key,
+  name text not null,
+  logo text,                                  -- URL logo (kosong = tampil nama + inisial)
+  sort integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table public.clients enable row level security;
+drop policy if exists "clients: semua boleh baca" on public.clients;
+create policy "clients: semua boleh baca" on public.clients for select using (true);
+drop policy if exists "clients: admin boleh ubah" on public.clients;
+create policy "clients: admin boleh ubah" on public.clients for all to authenticated using (true) with check (true);
+
+-- isi awal: klien yang sekarang tampil di website
+insert into public.clients (name, sort)
+select * from (values
+  ('Puna Indonesia', 1),
+  ('SV IPB University', 2),
+  ('Liza Collection', 3),
+  ('Denias Cafe', 4),
+  ('Gliso', 5),
+  ('Fishco', 6),
+  ('MAUNA', 7),
+  ('Limbo AR', 8),
+  ('Lingkar Hijau', 9)
+) as v(name, sort)
+where not exists (select 1 from public.clients);

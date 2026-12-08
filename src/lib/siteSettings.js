@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabaseClient";
 // Nilai bawaan — dipakai kalau tabel `site_settings` belum ada / kunci belum diisi.
 export const DEFAULT_SETTINGS = {
   competitions_joined: "24", // jumlah kompetisi yang pernah diikuti (Achievement)
-  clients_count: "9", // "9+ klien & kolaborasi" (CTA)
+  clients_count: "9", // cadangan angka "9+ tempat kerja & kolaborasi" (CTA) selama tabel clients belum ada
   whatsapp: "6281289326329", // nomor WA tombol "Mulai Diskusi Gratis" (format 62…)
 };
 

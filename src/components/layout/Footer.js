@@ -1,5 +1,6 @@
 "use client";
 import { useT } from "@/lib/i18n";
+import { usePathname } from "next/navigation";
 
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 
@@ -11,6 +12,9 @@ const LINKS = [
 
 export default function Footer() {
   const t = useT();
+  const pathname = usePathname() || "";
+  // dashboard & halaman login punya tampilan sendiri — tanpa footer website
+  if (pathname.startsWith("/zaga") || pathname.startsWith("/masuk")) return null;
   return (
     <footer className="bg-white px-5 text-neutral-900 sm:px-8 lg:px-16">
       <div className="mx-auto flex max-w-screen-xl flex-col items-center justify-between gap-5 border-t border-neutral-900/10 py-7 text-[12px] text-neutral-500 sm:flex-row">

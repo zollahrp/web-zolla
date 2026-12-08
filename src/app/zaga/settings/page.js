@@ -15,12 +15,6 @@ const FIELDS = [
     type: "number",
   },
   {
-    key: "clients_count",
-    label: "Jumlah klien & kolaborasi",
-    hint: "Tampil sebagai \"9+ klien & kolaborasi\" di CTA sebelum footer.",
-    type: "number",
-  },
-  {
     key: "whatsapp",
     label: "Nomor WhatsApp",
     hint: "Tujuan tombol \"Mulai Diskusi Gratis\". Boleh 0812… atau 62812…",

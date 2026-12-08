@@ -1,7 +1,7 @@
 "use client";
 import { useT } from "@/lib/i18n";
+import { useClients } from "@/lib/clients";
 
-import Image from "next/image";
 import { Space_Grotesk } from "next/font/google";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -31,9 +31,8 @@ const EASE = [0.16, 1, 0.3, 1];
 const COPIES = 3; // daftar diulang 3x supaya layar lebar pun tidak pernah kosong
 
 /**
- * Klien & proyek yang pernah ditangani (dari data Experience & Portfolio).
- * Punya file logo asli? Taruh di /public/img/clients lalu isi `logo`,
- * misalnya logo: "/img/clients/gliso.svg" — logo asli langsung dipakai.
+ * Daftar bawaan — dipakai selama tabel `clients` belum dibuat / masih kosong.
+ * Klien sebenarnya diatur di dashboard (/zaga/clients): nama + upload logo.
  */
 const CLIENTS = [
   { name: "Puna Indonesia", Icon: IconBulb, color: "#F59E0B" },
@@ -65,21 +64,28 @@ function useReducedMotionSafe() {
   return reduce;
 }
 
+// warna lingkaran inisial untuk klien yang belum punya logo (tetap sama untuk nama yang sama)
+const PALETTE = ["#F59E0B", "#1E3A8A", "#DB2777", "#92400E", "#0EA5E9", "#7C3AED", "#0F766E", "#16A34A", "#EE4D1B"];
+const colorOf = (name = "") => PALETTE[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
+
 function ClientLogo({ client }) {
-  const { name, Icon, color, logo } = client;
+  const { name, Icon, logo } = client;
+  const color = client.color || colorOf(name);
   return (
     <li className="client-logo flex shrink-0 cursor-default items-center px-7 transition-[opacity,filter,scale] duration-500 ease-out sm:px-9">
       {logo ? (
-        <span className="relative block h-11 w-32">
-          <Image src={logo} alt={name} fill sizes="128px" className="object-contain" />
-        </span>
+        <LogoImage src={logo} name={name} />
       ) : (
         <span className="flex items-center gap-2.5" title={name}>
           <span
             className="grid h-10 w-10 place-items-center rounded-full text-white shadow-[inset_0_-6px_12px_rgba(0,0,0,0.18)]"
             style={{ background: color }}
           >
-            <Icon size={20} stroke={1.8} />
+            {Icon ? (
+              <Icon size={20} stroke={1.8} />
+            ) : (
+              <span className="text-[15px] font-bold">{name.trim().charAt(0).toUpperCase()}</span>
+            )}
           </span>
           <span className="whitespace-nowrap text-[17px] font-bold leading-none tracking-[-0.02em] text-neutral-800">
             {name}
@@ -87,6 +93,31 @@ function ClientLogo({ client }) {
         </span>
       )}
     </li>
+  );
+}
+
+/**
+ * Logo dengan lebar mengikuti bentuknya (tidak ada ruang kosong di kiri-kanan).
+ * Logo lebar (wordmark, sudah berisi nama) tampil sendiri; logo bulat/kotak (lambang)
+ * diberi nama di sampingnya — senada dengan klien tanpa logo.
+ */
+function LogoImage({ src, name }) {
+  const [wide, setWide] = useState(null); // null = belum tahu bentuknya
+  return (
+    <span className="flex items-center gap-2.5" title={name}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={name}
+        loading="lazy"
+        draggable={false}
+        onLoad={(e) => setWide(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight >= 1.8)}
+        className={`w-auto object-contain ${wide ? "h-9 max-w-[170px]" : "h-10 max-w-[64px]"}`}
+      />
+      {wide === false && (
+        <span className="whitespace-nowrap text-[17px] font-bold leading-none tracking-[-0.02em] text-neutral-800">{name}</span>
+      )}
+    </span>
   );
 }
 
@@ -124,7 +155,7 @@ function VelocityRow({ list, baseVelocity, reduce }) {
     >
       <motion.ul className="flex w-max items-center py-4" style={{ x }}>
         {items.map((c, i) => (
-          <ClientLogo key={`${c.name}-${i}`} client={c} />
+          <ClientLogo key={`${c.id ?? c.name}-${i}`} client={c} />
         ))}
       </motion.ul>
     </div>
@@ -134,6 +165,9 @@ function VelocityRow({ list, baseVelocity, reduce }) {
 export default function ClientsMarquee() {
   const t = useT();
   const reduce = useReducedMotionSafe();
+  // dari dashboard; kalau tabel belum ada / kosong → daftar bawaan
+  const fromDb = useClients();
+  const list = fromDb && fromDb.length ? fromDb : CLIENTS;
 
   // Saat lembaran gelap Services naik, marquee "tenggelam": turun pelan, mengecil, meredup, blur.
   const sectionRef = useRef(null);
@@ -148,7 +182,7 @@ export default function ClientsMarquee() {
   return (
     <section
       ref={sectionRef}
-      aria-label={t({ id: "Klien dan proyek yang pernah ditangani", en: "Clients and projects I've worked on" })}
+      aria-label={t({ id: "Tempat kerja & kolaborasi", en: "Workplaces & collaborations" })}
       className={`${grotesk.className} relative w-full overflow-hidden bg-[#EEEEEE] py-12`}
     >
       <motion.div
@@ -165,7 +199,7 @@ export default function ClientsMarquee() {
         <span className="h-px w-10 bg-neutral-300" />
         <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-neutral-500">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: ORANGE }} />
-          {t({ id: `Dipercaya ${CLIENTS.length}+ klien & kolaborasi`, en: `Trusted by ${CLIENTS.length}+ clients & collaborators` })}
+          {t({ id: "Pernah bekerja & berkolaborasi dengan", en: "Worked & collaborated with" })}
         </p>
         <span className="h-px w-10 bg-neutral-300" />
       </motion.div>
@@ -177,8 +211,8 @@ export default function ClientsMarquee() {
         transition={{ duration: 1.2, ease: EASE, delay: 0.1 }}
       >
         {/* baris atas ke kiri, baris bawah ke kanan */}
-        <VelocityRow list={CLIENTS} baseVelocity={-2.2} reduce={reduce} />
-        <VelocityRow list={[...CLIENTS].reverse()} baseVelocity={2.2} reduce={reduce} />
+        <VelocityRow list={list} baseVelocity={-2.2} reduce={reduce} />
+        <VelocityRow list={[...list].reverse()} baseVelocity={2.2} reduce={reduce} />
       </motion.div>
       </motion.div>
     </section>

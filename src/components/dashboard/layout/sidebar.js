@@ -12,6 +12,7 @@ import {
   FiBookOpen,
   FiCode,
   FiX,
+  FiUsers,
   FiExternalLink,
   FiLogOut,
 } from "react-icons/fi";
@@ -30,6 +31,7 @@ const navItems = [
       { name: "Achievement", href: "/zaga/achievement", Icon: FiAward },
       { name: "Blog", href: "/zaga/blogs", Icon: FiBookOpen },
       { name: "Skills", href: "/zaga/skills", Icon: FiCode },
+      { name: "Kerja & Kolaborasi", href: "/zaga/clients", Icon: FiUsers },
     ],
   },
   {

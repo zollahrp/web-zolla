@@ -18,6 +18,7 @@ import {
 } from "@tabler/icons-react";
 import { LOGO_PATHS } from "./Preloader";
 import { toWaNumber, useSiteSettings } from "@/lib/siteSettings";
+import { useClients } from "@/lib/clients";
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], display: "swap" });
@@ -170,6 +171,9 @@ const PATHS = [
 
 export default function CtaSection() {
   const settings = useSiteSettings(); // diatur di dashboard (/zaga/settings)
+  const clients = useClients(); // diatur di dashboard (/zaga/clients)
+  // jumlah klien = banyaknya klien di dashboard; kalau tabel belum ada → angka di Pengaturan
+  const clientsCount = clients && clients.length ? clients.length : settings.clients_count;
   const t = useT();
   const waText = t({ id: "Halo Zolla, saya ingin diskusi soal proyek.", en: "Hi Zolla, I'd like to discuss a project." });
   const waHref = `https://wa.me/${toWaNumber(settings.whatsapp)}?text=${encodeURIComponent(waText)}`;
@@ -335,13 +339,23 @@ export default function CtaSection() {
               transition={{ duration: 0.8, ease: EASE, delay: 0.75 }}
             >
               <div className="flex -space-x-2.5">
-                {TRUST.map(({ Icon, color }, i) => (
-                  <span key={i} className="grid h-8 w-8 place-items-center rounded-full text-white ring-2 ring-[#F5F6FA]" style={{ background: color }}>
-                    <Icon size={15} stroke={1.9} />
-                  </span>
-                ))}
+                {/* logo klien dari dashboard (maks. 4); kalau belum ada logo → ikon bawaan */}
+                {(clients || []).filter((c) => c.logo).length >= 2
+                  ? clients
+                      .filter((c) => c.logo)
+                      .slice(0, 4)
+                      .map((c) => (
+                        <span key={c.id} title={c.name} className="relative h-8 w-8 overflow-hidden rounded-full bg-white ring-2 ring-[#F5F6FA]">
+                          <Image src={c.logo} alt={c.name} fill sizes="32px" className="object-contain p-1" />
+                        </span>
+                      ))
+                  : TRUST.map(({ Icon, color }, i) => (
+                      <span key={i} className="grid h-8 w-8 place-items-center rounded-full text-white ring-2 ring-[#F5F6FA]" style={{ background: color }}>
+                        <Icon size={15} stroke={1.9} />
+                      </span>
+                    ))}
               </div>
-              <span className="text-[14px] font-medium text-neutral-700">{settings.clients_count}+ {t({ id: "klien & kolaborasi", en: "clients & collaborations" })}</span>
+              <span className="text-[14px] font-medium text-neutral-700">{clientsCount}+ {t({ id: "tempat kerja & kolaborasi", en: "workplaces & collaborations" })}</span>
             </motion.div>
 
             <motion.a
