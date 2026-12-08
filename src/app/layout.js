@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://zollahrp.my.id"),
   title: "Website Zolla Perdana Putra Harahap",
   description: "Website resmi Zolla yang berisi berbagai informasi dan blogs.",
 };

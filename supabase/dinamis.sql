@@ -82,3 +82,17 @@ insert into public.site_settings (key, value) values
   ('clients_count', '9'),
   ('whatsapp', '6281289326329')
 on conflict (key) do nothing;
+
+-- 5) Lokasi pengalaman kerja (Kota, Negara) — tampil di section Pengalaman
+alter table public.experiences add column if not exists location text;
+
+-- 6) Divisi pengalaman kerja — tampil di bawah nama perusahaan
+alter table public.experiences add column if not exists division text;
+
+-- 7) Versi bahasa Inggris (website /en). Kalau kosong, versi Indonesia yang tampil.
+alter table public.portfolio add column if not exists title_en text;
+alter table public.portfolio add column if not exists desc_en text;
+alter table public.achievements add column if not exists title_en text;
+alter table public.achievements add column if not exists event_en text;
+alter table public.experiences add column if not exists position_en text;
+alter table public.experiences add column if not exists division_en text;

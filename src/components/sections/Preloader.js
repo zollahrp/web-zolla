@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 
 import { Space_Grotesk } from "next/font/google";
 import { useEffect, useRef, useState } from "react";
@@ -68,6 +69,7 @@ function waitForPageLoad() {
  * isi logo naik seperti cairan mengikuti progres, lalu memudar dengan lembut.
  */
 export default function Preloader({ onDone }) {
+  const t = useT();
   const [loading, setLoading] = useState(true);
   const [leaving, setLeaving] = useState(false);
   const [pct, setPct] = useState(0);
@@ -139,7 +141,7 @@ export default function Preloader({ onDone }) {
       <motion.div
         data-preloader
         role="status"
-        aria-label="Memuat halaman"
+        aria-label={t({ id: "Memuat halaman", en: "Loading page" })}
         className={`${grotesk.className} fixed inset-0 z-[200] flex select-none flex-col items-center justify-center ${
           leaving ? "pointer-events-none" : ""
         }`}

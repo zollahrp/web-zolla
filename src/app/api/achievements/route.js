@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { orNull, saveWithOptional } from "@/lib/saveOptional";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -28,7 +29,7 @@ export async function GET() {
 export async function POST(req) {
   try {
     const body = await req.json();
-    const { type, title, event, date, logo, photo } = body;
+    const { type, title, event, date, logo, photo, title_en, event_en } = body;
 
     if (!type || !title || !event || !date) {
       return new Response(
@@ -40,13 +41,11 @@ export async function POST(req) {
     }
 
     const row = { type, title, event, date, logo };
-    let { data, error } = await supabase
-      .from("achievements")
-      .insert([photo ? { ...row, photo } : row])
-      .select(); // penting! agar data[0] nggak undefined
-    // kolom photo belum dibuat (SQL supabase/dinamis.sql belum dijalankan) → simpan tanpa foto
-    if (error && photo && /photo/.test(error.message))
-      ({ data, error } = await supabase.from("achievements").insert([row]).select());
+    const { data, error } = await saveWithOptional(
+      (r) => supabase.from("achievements").insert([r]).select(), // .select() agar data[0] nggak undefined
+      row,
+      { photo: photo || undefined, title_en: orNull(title_en), event_en: orNull(event_en) }
+    );
 
     if (error) {
       return new Response(JSON.stringify({ error: error.message }), {
@@ -68,7 +67,7 @@ export async function POST(req) {
 // ✅ Update data
 export async function PUT(req) {
   const body = await req.json();
-  const { id, type, title, event, date, logo, photo } = body;
+  const { id, type, title, event, date, logo, photo, title_en, event_en } = body;
 
   if (!id || !type || !title || !event || !date) {
     return new Response(JSON.stringify({ error: "Field wajib tidak lengkap." }), {
@@ -78,11 +77,11 @@ export async function PUT(req) {
 
   const row = { type, title, event, date, logo };
   // photo: undefined = tidak diubah, "" / null = dihapus
-  const withPhoto = photo === undefined ? row : { ...row, photo: photo || null };
-  let { data, error } = await supabase.from("achievements").update(withPhoto).eq("id", id).select(); // ⬅️ penting! agar data[0] terisi
-  // kolom photo belum dibuat (SQL supabase/dinamis.sql belum dijalankan) → simpan tanpa foto
-  if (error && /photo/.test(error.message))
-    ({ data, error } = await supabase.from("achievements").update(row).eq("id", id).select());
+  const { data, error } = await saveWithOptional(
+    (r) => supabase.from("achievements").update(r).eq("id", id).select(), // ⬅️ .select() agar data[0] terisi
+    row,
+    { photo: orNull(photo), title_en: orNull(title_en), event_en: orNull(event_en) }
+  );
 
   if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
 

@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 
 import { useRef, useState } from "react";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
@@ -23,23 +24,35 @@ const PANEL_SPRING = { type: "spring", stiffness: 140, damping: 22, mass: 0.9 };
 const SERVICES = [
   {
     title: "UI/UX Design",
-    desc: "Riset pengguna, wireframe, sampai prototipe interaktif — antarmuka yang enak dipakai, bukan cuma enak dilihat.",
+    desc: {
+      id: "Riset pengguna, wireframe, sampai prototipe interaktif — antarmuka yang enak dipakai, bukan cuma enak dilihat.",
+      en: "User research, wireframes, and interactive prototypes — interfaces that feel good to use, not just to look at.",
+    },
     tools: ["Figma", "User Flow", "Wireframe", "Prototyping"],
   },
   {
     title: "Website Design",
-    desc: "Landing page, company profile, dan web portofolio yang cepat, responsif, dan punya karakter.",
+    desc: {
+      id: "Landing page, company profile, dan web portofolio yang cepat, responsif, dan punya karakter.",
+      en: "Landing pages, company profiles, and portfolio sites that are fast, responsive, and full of character.",
+    },
     tools: ["Figma", "Next.js", "Tailwind", "Framer Motion"],
   },
   {
     title: "Fullstack Developer",
-    desc: "Membangun aplikasi web & mobile end-to-end: frontend, backend, database, hingga deploy.",
+    desc: {
+      id: "Membangun aplikasi web & mobile end-to-end: frontend, backend, database, hingga deploy.",
+      en: "Building web & mobile apps end to end: frontend, backend, database, all the way to deployment.",
+    },
     tools: ["React", "Laravel", "Flutter", "PostgreSQL"],
   },
   {
     title: "Writing",
-    desc: "Esai, artikel, dan karya tulis ilmiah sebagai sarana ekspresi dan kontribusi intelektual.",
-    tools: ["Esai", "Artikel", "Riset", "Paper"],
+    desc: {
+      id: "Esai, artikel, dan karya tulis ilmiah sebagai sarana ekspresi dan kontribusi intelektual.",
+      en: "Essays, articles, and scientific papers as a way to express ideas and contribute intellectually.",
+    },
+    tools: { id: ["Esai", "Artikel", "Riset", "Paper"], en: ["Essays", "Articles", "Research", "Papers"] },
   },
 ];
 
@@ -220,6 +233,8 @@ function MobileItem({ s, i, open, onToggle }) {
 }
 
 export default function Services() {
+  const t = useT();
+  const items = SERVICES.map((s) => ({ ...s, desc: t(s.desc), tools: t(s.tools) }));
   const [active, setActive] = useState(1);
   const [open, setOpen] = useState(0);
 
@@ -292,14 +307,14 @@ export default function Services() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, ease: EASE }}
               />
-              Layanan
+              {t({ id: "Layanan", en: "Services" })}
             </motion.p>
-            <RevealTitle text="Apa yang saya kerjakan" />
+            <RevealTitle key={t({ id: "id", en: "en" })} text={t({ id: "Apa yang saya kerjakan", en: "What I do" })} />
           </div>
 
           {/* Desktop: 4 panel tinggi masuk dari bawah berurutan */}
           <ul className="hidden h-[480px] gap-4 lg:flex">
-            {SERVICES.map((s, i) => (
+            {items.map((s, i) => (
               <motion.li
                 key={s.title}
                 className="flex min-w-0"
@@ -317,7 +332,7 @@ export default function Services() {
 
           {/* HP / tablet */}
           <ul className="flex flex-col gap-3 lg:hidden">
-            {SERVICES.map((s, i) => (
+            {items.map((s, i) => (
               <motion.li
                 key={s.title}
                 initial={{ opacity: 0, y: 40 }}

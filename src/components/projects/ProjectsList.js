@@ -7,6 +7,7 @@ import { Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { useRouter } from "next/navigation";
+import { useLocale, useT, localHref, pick, translateDate, translateCategory } from "@/lib/i18n";
 import {
   FaReact,
   FaFigma,
@@ -41,6 +42,8 @@ export default function ProjectsList({ selectedCategory, searchQuery }) {
   // const [selected, setSelected] = useState("Semua");
   const [projects, setProjects] = useState([]);
   const router = useRouter();
+  const locale = useLocale();
+  const t = useT();
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -102,6 +105,8 @@ export default function ProjectsList({ selectedCategory, searchQuery }) {
     const matchSearch =
       project.title?.toLowerCase().includes(keyword) ||
       project.desc?.toLowerCase().includes(keyword) ||
+      project.title_en?.toLowerCase().includes(keyword) ||
+      project.desc_en?.toLowerCase().includes(keyword) ||
       project.tech?.join(" ").toLowerCase().includes(keyword) ||
       project.category?.join(" ").toLowerCase().includes(keyword);
 
@@ -143,7 +148,7 @@ export default function ProjectsList({ selectedCategory, searchQuery }) {
             if (project.link) {
               window.open(project.link, "_blank");
             } else {
-              router.push(`/projects/${project.id}`);
+              router.push(localHref(`/projects/${project.id}`, locale));
             }
           }}
         >
@@ -164,7 +169,7 @@ export default function ProjectsList({ selectedCategory, searchQuery }) {
                   <div className="relative w-full aspect-[16/9]">
                     <Image
                       src={img}
-                      alt={project.title}
+                      alt={pick(project, "title", locale)}
                       fill
                       className="object-cover"
                     />
@@ -199,19 +204,19 @@ export default function ProjectsList({ selectedCategory, searchQuery }) {
                     key={i}
                     className="bg-[#FD853A] text-white font-semibold text-sm px-3 py-1 rounded-full"
                   >
-                    {cat}
+                    {translateCategory(cat, locale)}
                   </span>
                 ))}
               </div>
               {/* Tanggal di bawah tag */}
-              <span className="text-sm text-gray-500">{project.date}</span>
+              <span className="text-sm text-gray-500">{translateDate(project.date, locale)}</span>
             </div>
           )}
 
           {/* Judul + Icon */}
           <div className="flex justify-center items-center gap-2 mt-1">
             <h3 className="text-xl font-bold text-[#263650]">
-              {project.title}
+              {pick(project, "title", locale)}
             </h3>
             <div className="bg-[#FD853A] p-2 rounded-full">
               <svg
@@ -233,12 +238,18 @@ export default function ProjectsList({ selectedCategory, searchQuery }) {
 
           {/* Deskripsi */}
           <p className="text-sm text-gray-600 max-w-lg mx-auto">
-            {project.desc}
+            {pick(project, "desc", locale)}
           </p>
 
           <hr className="border-gray-300 mt-4" />
         </div>
       ))}
+
+      {projects.length > 0 && filteredProjects.length === 0 && (
+        <p className="text-center text-gray-500">
+          {t({ id: "Tidak ada proyek yang cocok.", en: "No matching projects." })}
+        </p>
+      )}
     </section>
   );
 }

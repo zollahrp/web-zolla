@@ -1,8 +1,9 @@
 "use client";
+import { pick, translateDate, useLocale, useT } from "@/lib/i18n";
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabaseClient";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
 import {
@@ -20,7 +21,6 @@ import {
 const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], display: "swap" });
 
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 const ORANGE = "#EE4D1B";
 const EASE = [0.16, 1, 0.3, 1];
@@ -68,6 +68,8 @@ function Stat({ value, label, accent }) {
  * <0  → sudah lewat: mundur ke atas-kanan, mengecil, meredup & blur
  */
 function DepthPhoto({ a, k, t }) {
+  const tr = useT();
+  const locale = useLocale();
   // zona diam ±0.22: foto aktif tetap tajam & di tengah walau scroll berhenti di antara dua prestasi
   const rel = useTransform(t, (v) => {
     const r = k - v;
@@ -93,16 +95,25 @@ function DepthPhoto({ a, k, t }) {
         {photoOf(a) && (
           <Image
             src={photoOf(a)}
-            alt={a.title}
+            alt={pick(a, "title", locale)}
             fill
             sizes="(max-width: 640px) 82vw, 540px"
             className={a.photo ? "object-cover" : "object-contain p-10"}
           />
         )}
+        {!photoOf(a) && (
+          <div className={`${display.className} absolute inset-0 grid place-items-center p-8 text-center text-[clamp(1.6rem,3vw,2.6rem)] leading-[0.95] text-slate-500/70`}>
+            {pick(a, "title", locale)}
+          </div>
+        )}
+        {a.photo && (
         <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/75 to-transparent px-4 pb-3 pt-10 text-[12px] font-semibold text-white sm:text-[13px]">
           <span aria-hidden>📷</span>
-          <span className="truncate">Foto hari-H · {a.title}</span>
+          <span className="truncate">
+            {tr({ id: "Dokumentasi", en: "Documentation" })} - {pick(a, "title", locale)}
+          </span>
         </div>
+        )}
       </div>
     </motion.div>
   );
@@ -159,6 +170,8 @@ const BG_SPOTS = [
 ];
 
 export default function Achievement() {
+  const tr = useT();
+  const locale = useLocale();
   // jumlah kompetisi yang pernah diikuti — diatur di dashboard (/zaga/settings)
   const competitionsJoined = Number(useSiteSettings().competitions_joined) || 0;
   const [items, setItems] = useState([]);
@@ -170,8 +183,8 @@ export default function Achievement() {
       .from("achievements")
       .select("*")
       .then(({ data, error }) => {
-        // urut dari yang paling lama → terbaru (scroll ke bawah = maju dalam waktu)
-        if (!error && data) setItems([...data].sort((a, b) => dateValue(a.date) - dateValue(b.date)));
+        // urut dari yang terbaru → paling lama (scroll ke bawah = mundur dalam waktu)
+        if (!error && data) setItems([...data].sort((a, b) => dateValue(b.date) - dateValue(a.date)));
       });
   }, []);
 
@@ -229,17 +242,17 @@ export default function Achievement() {
                 style={{ color: ORANGE }}
               >
                 <span className="h-px w-6" style={{ background: ORANGE }} />
-                Pencapaian
+                {tr({ id: "Pencapaian", en: "Achievements" })}
               </p>
               <h2 id="achievement-title" className={`${display.className} text-[clamp(2.8rem,6vw,5.2rem)] leading-[0.88] text-neutral-900`}>
-                Dari lomba
+                {tr({ id: "Dari lomba", en: "Round" })}
                 <br />
-                ke lomba.
+                {tr({ id: "ke lomba.", en: "after round." })}
               </h2>
               <div className="mt-6 hidden gap-7 sm:flex">
-                <Stat value={winners} label="Juara & Top" accent />
-                <Stat value={competitionsJoined} label="Kompetisi" />
-                <Stat value={items.length} label="Penghargaan" />
+                <Stat value={winners} label={tr({ id: "Juara & Top", en: "Wins & Top" })} accent />
+                <Stat value={competitionsJoined} label={tr({ id: "Kompetisi", en: "Competitions" })} />
+                <Stat value={items.length} label={tr({ id: "Penghargaan", en: "Awards" })} />
               </div>
             </div>
 
@@ -257,13 +270,13 @@ export default function Achievement() {
                   <motion.div key={cur.id} initial="hide" animate="show" exit="out">
                     {[
                       <h3 key="t" className={`${display.className} text-[clamp(1.9rem,2.9vw,2.9rem)] leading-[0.92] text-neutral-900`}>
-                        {cur.title}
+                        {pick(cur, "title", locale)}
                       </h3>,
                       <p key="e" className="mt-4 text-[14px] leading-relaxed text-neutral-500">
-                        {cur.event?.trim()}
+                        {pick(cur, "event", locale)?.trim()}
                       </p>,
                       <p key="d" className="mt-2 text-[12px] font-semibold uppercase tracking-[0.18em]" style={{ color: ORANGE }}>
-                        {cur.date}
+                        {translateDate(cur.date, locale)}
                       </p>,
                     ].map((el, i) => (
                       <motion.div

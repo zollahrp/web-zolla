@@ -1,7 +1,9 @@
 "use client";
+import { localHref, translateCategory, useLocale, useT } from "@/lib/i18n";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
+import { rememberScroll } from "@/lib/returnScroll";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
 import {
@@ -58,6 +60,10 @@ function pickFeatured(all) {
 
 /* Kartu: membesar saat di tengah layar, gambar di dalamnya sedikit zoom-out (parallax) */
 function Card({ p, i, x }) {
+  const locale = useLocale();
+  const t = useT();
+  // judul Inggris dari dashboard (title_en) kalau diisi; kalau tidak, nama singkat
+  const name = locale === "en" && p.title_en?.trim() ? p.title_en : p.short;
   const ref = useRef(null);
   const center0 = useRef(0); // posisi tengah kartu saat x = 0
   const vw = useRef(1440);
@@ -88,7 +94,9 @@ function Card({ p, i, x }) {
   });
   const meta = useTransform(dist, [0, 0.6], [1, 0.55]);
 
-  const cats = Array.isArray(p.category) ? p.category.join(" · ") : p.category;
+  const cats = (Array.isArray(p.category) ? p.category : [p.category].filter(Boolean))
+    .map((c) => translateCategory(c, locale))
+    .join(" · ");
 
   return (
     <motion.li
@@ -104,7 +112,7 @@ function Card({ p, i, x }) {
         target="_blank"
         rel="noopener noreferrer"
         data-project-card
-        aria-label={`Lihat proyek ${p.short}`}
+        aria-label={`${t({ id: "Lihat proyek", en: "View project" })} ${name}`}
         className="group block origin-bottom outline-none sm:cursor-none"
         style={{ scale }}
       >
@@ -124,7 +132,7 @@ function Card({ p, i, x }) {
         </div>
         <motion.div className="mt-4 flex items-end justify-between gap-4" style={{ opacity: meta }}>
           <h3 className={`${display.className} truncate text-[clamp(1.9rem,2.8vw,2.8rem)] leading-none text-neutral-900`}>
-            {p.short}
+            {name}
           </h3>
           <p className="shrink-0 pb-1 text-[12px] font-medium text-neutral-500">
             {cats}
@@ -138,6 +146,8 @@ function Card({ p, i, x }) {
 
 /* Petak penutup galeri: ajakan "Lihat semua proyek" di ujung kanan */
 function AllProjectsTile({ i }) {
+  const t = useT();
+  const locale = useLocale();
   return (
     <motion.li
       className="w-[78vw] shrink-0 sm:w-[min(30vw,420px)]"
@@ -147,7 +157,8 @@ function AllProjectsTile({ i }) {
       transition={{ duration: 1.1, ease: EASE, delay: 0.1 + i * 0.08 }}
     >
       <Link
-        href="/projects"
+        href={localHref("/projects", locale)}
+        onClick={rememberScroll}
         className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl bg-[#0A0F1C] p-7 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.45)] outline-none sm:p-9"
       >
         <span
@@ -162,30 +173,43 @@ function AllProjectsTile({ i }) {
         />
         <span className="relative flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.3em] text-white/55 transition-colors duration-500 group-hover:text-white/85">
           <span className="h-px w-6 bg-current" />
-          Arsip proyek
+          {t({ id: "Arsip proyek", en: "Project archive" })}
         </span>
         <span className="relative flex items-end justify-between gap-4">
           <span className={`${display.className} text-[clamp(2.6rem,4.2vw,4.2rem)] leading-[0.88]`}>
-            Lihat semua
+            {t({ id: "Lihat semua", en: "View all" })}
             <br />
-            proyek
+            {t({ id: "proyek", en: "projects" })}
           </span>
-          <span
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-xl text-white transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-45 group-hover:scale-110 group-hover:bg-white group-hover:text-neutral-900 sm:h-16 sm:w-16"
-            style={{ background: ORANGE }}
-          >
-            ↗
-          </span>
+          <TileArrow />
         </span>
       </Link>
     </motion.li>
   );
 }
 
+/* Panah di petak "Lihat semua": berubah jadi spinner selama halaman proyek dimuat */
+function TileArrow() {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-xl text-white transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-45 group-hover:scale-110 group-hover:bg-white group-hover:text-neutral-900 sm:h-16 sm:w-16"
+      style={{ background: ORANGE }}
+    >
+      {pending ? (
+        <span aria-label="Memuat" className="h-6 w-6 animate-spin rounded-full border-[3px] border-current border-t-transparent" />
+      ) : (
+        "↗"
+      )}
+    </span>
+  );
+}
+
 /* Kursor bulat "kaca": teks melingkar yang berputar pelan + tombol panah oranye di tengah */
-const RING_TEXT = "LIHAT PROYEK • LIHAT PROYEK • ";
+const RING_TEXT = { id: "LIHAT PROYEK • LIHAT PROYEK • ", en: "VIEW PROJECT • VIEW PROJECT • " };
 
 function ViewCursor({ show, mx, my }) {
+  const t = useT();
   const x = useSpring(mx, { stiffness: 350, damping: 30, mass: 0.5 });
   const y = useSpring(my, { stiffness: 350, damping: 30, mass: 0.5 });
   return (
@@ -215,7 +239,7 @@ function ViewCursor({ show, mx, my }) {
               </defs>
               <text className="fill-white text-[10.5px] font-semibold" style={{ letterSpacing: "0.32em" }}>
                 <textPath href="#view-ring" textLength="270" lengthAdjust="spacing">
-                  {RING_TEXT}
+                  {t(RING_TEXT)}
                 </textPath>
               </text>
             </motion.svg>
@@ -238,6 +262,8 @@ function ViewCursor({ show, mx, my }) {
 }
 
 export default function Portfolio() {
+  const t = useT();
+  const locale = useLocale();
   const [projects, setProjects] = useState([]);
   const [hover, setHover] = useState(false);
   const [dist, setDist] = useState(0); // jarak geser horizontal (px)
@@ -353,7 +379,7 @@ export default function Portfolio() {
                   id="portfolio-title"
                   className={`${display.className} flex flex-wrap items-baseline gap-x-[0.22em] text-[clamp(2.8rem,7vw,5.5rem)] leading-[0.9] text-neutral-900`}
                 >
-                  {["Proyek", "Pilihan"].map((w, i) => (
+                  {t({ id: ["Proyek", "Pilihan"], en: ["Featured", "Projects"] }).map((w, i) => (
                     <span key={w} className="inline-block overflow-hidden pb-1">
                       <motion.span
                         className="inline-block"
@@ -381,14 +407,15 @@ export default function Portfolio() {
               </div>
 
               <motion.a
-                href="/projects"
+                href={localHref("/projects", locale)}
+                onClick={rememberScroll}
                 className="group mb-2 hidden shrink-0 items-center gap-2 rounded-full border border-neutral-900/15 px-5 py-2.5 text-[13px] font-semibold text-neutral-900 transition-colors duration-300 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white sm:flex"
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
               >
-                Semua proyek
+                {t({ id: "Semua proyek", en: "All projects" })}
                 <span className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
               </motion.a>
             </div>

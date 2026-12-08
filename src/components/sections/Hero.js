@@ -1,4 +1,6 @@
 "use client";
+import { rememberScroll } from "@/lib/returnScroll";
+import { localHref, useLocale, useT } from "@/lib/i18n";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -232,13 +234,14 @@ function TypedLabel({ reduce, start }) {
 }
 
 function Swatches() {
+  const t = useT();
   const [swap, setSwap] = useState(false);
   const spring = { type: "spring", stiffness: 260, damping: 20 };
   return (
     <button
       type="button"
       onClick={() => setSwap((v) => !v)}
-      aria-label="Tukar warna"
+      aria-label={t({ id: "Tukar warna", en: "Swap colors" })}
       className="relative block h-[74px] w-[74px] cursor-pointer"
     >
       <motion.span
@@ -373,16 +376,19 @@ function MagneticCTA({ onClick }) {
 
 /** Tombol sekunder: garis tipis, terisi gelap dari bawah saat hover. */
 function PortfolioCTA() {
+  const t = useT();
+  const locale = useLocale();
   return (
     <Link
-      href="/projects"
+      href={localHref("/projects", locale)}
+      onClick={rememberScroll}
       className="group relative inline-flex items-center gap-3 overflow-hidden border border-neutral-900/80 px-5 py-3 text-[14px] font-bold text-neutral-900 transition-colors duration-500 hover:text-white"
     >
       <span
         aria-hidden
         className="absolute inset-0 origin-bottom scale-y-0 bg-neutral-900 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
       />
-      <span className="relative">Lihat Portfolio</span>
+      <span className="relative">{t({ id: "Lihat Portfolio", en: "View Portfolio" })}</span>
       <span className="relative transition-transform duration-300 group-hover:rotate-45">↗</span>
     </Link>
   );
@@ -391,6 +397,7 @@ function PortfolioCTA() {
 /* ---------------- Hero ---------------- */
 
 export default function Hero({ onOpenCV, hold = false }) {
+  const t = useT();
   const reduce = useSafeReducedMotion();
   const sectionRef = useRef(null);
 
@@ -492,16 +499,19 @@ export default function Hero({ onOpenCV, hold = false }) {
                   <BlurLetters text="Perdana" delay={0.4} />
                 </div>
                 <motion.p {...blurIn(0.9)} className="text-[15px] leading-snug text-neutral-700 sm:pt-2">
-                  &ldquo;Halo, saya Zolla — software engineer (web &amp; mobile)
-                  serta AI developer yang mendalami machine learning, deep learning, dan computer
-                  vision. Terbiasa menjadi system analyst sekaligus UI/UX designer.&rdquo;
+                  &ldquo;
+                  {t({
+                    id: "Halo, saya Zolla — software engineer (web & mobile) serta AI developer yang mendalami machine learning, deep learning, dan computer vision. Terbiasa menjadi system analyst sekaligus UI/UX designer.",
+                    en: "Hi, I'm Zolla — a software engineer (web & mobile) and AI developer focused on machine learning, deep learning, and computer vision. I'm also used to working as a system analyst and UI/UX designer.",
+                  })}
+                  &rdquo;
                 </motion.p>
               </div>
               <motion.p {...blurIn(1.05)} className="order-3 mt-12 text-[14px] leading-snug lg:mt-5 text-neutral-600">
-                Pengalaman di kompetisi nasional, riset, dan menulis membuat saya
-                terbiasa berpikir analitis dan menyampaikan ide dengan jelas —
-                jadi produk yang saya bangun bukan cuma jalan, tapi juga tepat
-                sasaran.
+                {t({
+                  id: "Pengalaman di kompetisi nasional, riset, dan menulis membuat saya terbiasa berpikir analitis dan menyampaikan ide dengan jelas — jadi produk yang saya bangun bukan cuma jalan, tapi juga tepat sasaran.",
+                  en: "Competing nationally, doing research, and writing taught me to think analytically and communicate ideas clearly — so the products I build don't just work, they hit the mark.",
+                })}
               </motion.p>
 
               <motion.h2 {...blurIn(1.2)} className="order-4 mt-9 text-[30px] font-bold tracking-tight text-neutral-800">
@@ -766,7 +776,7 @@ export default function Hero({ onOpenCV, hold = false }) {
         >
           <motion.button
             type="button"
-            aria-label="Scroll ke bawah"
+            aria-label={t({ id: "Scroll ke bawah", en: "Scroll down" })}
             onClick={() => window.scrollTo({ top: sectionRef.current?.offsetHeight ?? window.innerHeight, behavior: "smooth" })}
             className="flex cursor-pointer flex-col items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-500"
             {...blurIn(2.6, 8)}

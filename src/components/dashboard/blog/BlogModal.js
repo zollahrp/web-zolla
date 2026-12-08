@@ -32,8 +32,8 @@ export default function BlogModal({ blog, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
-      <div className="bg-white p-6 rounded-md w-[90%] max-w-xl space-y-4 shadow-xl">
+    <div className="fixed inset-0 bg-black/50 z-50 flex justify-center overflow-y-auto px-4 py-6">
+      <div className="my-auto bg-white p-6 rounded-md w-[90%] max-w-xl space-y-4 shadow-xl">
         <h2 className="text-xl font-semibold text-[#263650]">Edit Blog</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">

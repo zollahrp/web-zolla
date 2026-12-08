@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 
 import Image from "next/image";
 import { Space_Grotesk } from "next/font/google";
@@ -131,6 +132,7 @@ function VelocityRow({ list, baseVelocity, reduce }) {
 }
 
 export default function ClientsMarquee() {
+  const t = useT();
   const reduce = useReducedMotionSafe();
 
   // Saat lembaran gelap Services naik, marquee "tenggelam": turun pelan, mengecil, meredup, blur.
@@ -146,7 +148,7 @@ export default function ClientsMarquee() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Klien dan proyek yang pernah ditangani"
+      aria-label={t({ id: "Klien dan proyek yang pernah ditangani", en: "Clients and projects I've worked on" })}
       className={`${grotesk.className} relative w-full overflow-hidden bg-[#EEEEEE] py-12`}
     >
       <motion.div
@@ -163,7 +165,7 @@ export default function ClientsMarquee() {
         <span className="h-px w-10 bg-neutral-300" />
         <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-neutral-500">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: ORANGE }} />
-          Trusted by {CLIENTS.length}+ klien &amp; kolaborasi
+          {t({ id: `Dipercaya ${CLIENTS.length}+ klien & kolaborasi`, en: `Trusted by ${CLIENTS.length}+ clients & collaborators` })}
         </p>
         <span className="h-px w-10 bg-neutral-300" />
       </motion.div>

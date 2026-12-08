@@ -118,7 +118,51 @@ export default function PortfolioTable() {
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 shadow">
+      {/* HP: daftar kartu */}
+      <ul className="space-y-3 md:hidden">
+        {displayedProjects.length === 0 && (
+          <li className="rounded-xl border bg-white p-6 text-center text-sm text-gray-500">Belum ada project ditambahkan.</li>
+        )}
+        {displayedProjects.map((item) => (
+          <li key={item.id} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+            <img
+              src={item.image?.[0] || "/img/default.jpg"}
+              alt={item.title}
+              className="h-20 w-20 shrink-0 rounded-lg object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="font-semibold leading-snug text-gray-900">{item.title}</h3>
+                <div className="-mr-1 -mt-1 flex shrink-0 text-lg">
+                  <button onClick={() => handleEdit(item)} aria-label="Edit" className="p-1.5 text-blue-600">
+                    <FiEdit />
+                  </button>
+                  <button onClick={() => handleDelete(item.id)} aria-label="Hapus" className="p-1.5 text-red-600">
+                    <FiTrash2 />
+                  </button>
+                </div>
+              </div>
+              <p className="mt-0.5 text-xs text-gray-400">{item.date}</p>
+              {item.featured && (
+                <span className="mt-1 inline-block rounded-full bg-[#FD853A]/15 px-2 py-0.5 text-[11px] font-semibold text-[#e56e20]">
+                  ★ Pilihan {item.featured_order ?? ""}
+                </span>
+              )}
+              <p className="mt-1 line-clamp-2 text-sm text-gray-600">{item.desc}</p>
+              <div className="mt-2 flex flex-wrap gap-1">
+                {item.category?.map((cat, i) => (
+                  <span key={i} className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-600">
+                    {cat}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {/* Laptop: tabel */}
+      <div className="hidden overflow-x-auto rounded-xl border border-gray-200 shadow md:block">
         <table className="min-w-full text-sm text-left divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>

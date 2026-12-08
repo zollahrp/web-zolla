@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 
@@ -9,6 +10,7 @@ const LINKS = [
 ];
 
 export default function Footer() {
+  const t = useT();
   return (
     <footer className="bg-white px-5 text-neutral-900 sm:px-8 lg:px-16">
       <div className="mx-auto flex max-w-screen-xl flex-col items-center justify-between gap-5 border-t border-neutral-900/10 py-7 text-[12px] text-neutral-500 sm:flex-row">
@@ -39,7 +41,7 @@ export default function Footer() {
           }}
           className="group flex items-center gap-2 font-semibold uppercase tracking-[0.2em] transition-colors duration-300 hover:text-neutral-900"
         >
-          Kembali ke atas
+          {t({ id: "Kembali ke atas", en: "Back to top" })}
           <span className="inline-block transition-transform duration-300 group-hover:-translate-y-1">↑</span>
         </a>
       </div>

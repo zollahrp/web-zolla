@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Swal from "sweetalert2"; // ⬅️ ini import sweetalert2
+import EnglishFields from "@/components/dashboard/shared/EnglishFields";
+import PeriodPicker, { parsePeriod } from "@/components/dashboard/shared/PeriodPicker";
 
 export default function ExperienceModal({
   isOpen,
@@ -13,12 +15,16 @@ export default function ExperienceModal({
     company: "",
     period: "",
     position: "",
-    desc: "",
+    division: "",
+    location: "",
   });
 
+  const endIncomplete = useRef(false);
+
   useEffect(() => {
-    if (initialData) setFormData(initialData);
-    else setFormData({ company: "", period: "", position: "", desc: "" });
+    endIncomplete.current = false;
+    if (initialData) setFormData({ ...initialData, division: initialData.division || "", location: initialData.location || "" });
+    else setFormData({ company: "", period: "", position: "", division: "", location: "" });
   }, [initialData, isOpen]);
 
   const handleChange = (e) => {
@@ -27,6 +33,21 @@ export default function ExperienceModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (endIncomplete.current) {
+      Swal.fire("Periode belum lengkap", "Lengkapi bulan dan tahun selesai, atau kosongkan keduanya.", "warning");
+      return;
+    }
+
+    const p = parsePeriod(formData.period);
+    if (p.sm === "" || !p.sy) {
+      Swal.fire("Periode belum lengkap", "Pilih bulan dan tahun mulai.", "warning");
+      return;
+    }
+    if (!p.current && p.ey && p.ey * 12 + (p.em || 0) < p.sy * 12 + p.sm) {
+      Swal.fire("Periode tidak valid", "Waktu selesai tidak boleh sebelum waktu mulai.", "warning");
+      return;
+    }
 
     try {
       const method = initialData ? "PUT" : "POST";
@@ -64,8 +85,8 @@ export default function ExperienceModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur">
-      <div className="bg-white rounded-xl w-full max-w-lg p-6 shadow-lg relative">
+    <div className="fixed inset-0 z-50 flex justify-center overflow-y-auto px-4 py-6 bg-black/30 backdrop-blur">
+      <div className="my-auto bg-white rounded-xl w-full max-w-lg p-6 shadow-lg relative">
         <h2 className="text-lg font-semibold mb-4 text-[#263650]">
           {initialData ? "Edit Pengalaman" : "Tambah Pengalaman"}
         </h2>
@@ -77,15 +98,7 @@ export default function ExperienceModal({
             onChange={handleChange}
             placeholder="Nama Perusahaan"
             required
-            className="w-full border p-2 rounded"
-          />
-          <input
-            name="period"
-            value={formData.period}
-            onChange={handleChange}
-            placeholder="Periode"
-            required
-            className="w-full border p-2 rounded"
+            className="w-full rounded border p-2 text-base sm:text-sm"
           />
           <input
             name="position"
@@ -93,16 +106,43 @@ export default function ExperienceModal({
             onChange={handleChange}
             placeholder="Posisi"
             required
-            className="w-full border p-2 rounded"
+            className="w-full rounded border p-2 text-base sm:text-sm"
           />
           <input
-            name="desc"
-            value={formData.desc}
+            name="division"
+            value={formData.division}
             onChange={handleChange}
-            placeholder="Deskripsi Singkat"
-            required
-            className="w-full border p-2 rounded"
+            placeholder="Divisi (opsional) — mis. IT & Digital"
+            className="w-full rounded border p-2 text-base sm:text-sm"
           />
+          <PeriodPicker
+            value={formData.period || ""}
+            onChange={(period) => setFormData((prev) => ({ ...prev, period }))}
+            onIncomplete={(v) => (endIncomplete.current = v)}
+          />
+          <input
+            name="location"
+            value={formData.location}
+            onChange={handleChange}
+            placeholder="Lokasi (Kota, Negara) — mis. Bogor, Indonesia"
+            className="w-full rounded border p-2 text-base sm:text-sm"
+          />
+          <EnglishFields filled={!!(formData.position_en || formData.division_en)}>
+            <input
+              name="position_en"
+              value={formData.position_en || ""}
+              onChange={handleChange}
+              placeholder="Position (English)"
+              className="w-full rounded border bg-white p-2 text-base sm:text-sm"
+            />
+            <input
+              name="division_en"
+              value={formData.division_en || ""}
+              onChange={handleChange}
+              placeholder="Division (English)"
+              className="w-full rounded border bg-white p-2 text-base sm:text-sm"
+            />
+          </EnglishFields>
 
           <div className="flex justify-end gap-2 mt-4">
             <button

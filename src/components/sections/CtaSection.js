@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 
 import Image from "next/image";
 import { useRef } from "react";
@@ -169,7 +170,9 @@ const PATHS = [
 
 export default function CtaSection() {
   const settings = useSiteSettings(); // diatur di dashboard (/zaga/settings)
-  const waHref = `https://wa.me/${toWaNumber(settings.whatsapp)}?text=${encodeURIComponent("Halo Zolla, saya ingin diskusi soal proyek.")}`;
+  const t = useT();
+  const waText = t({ id: "Halo Zolla, saya ingin diskusi soal proyek.", en: "Hi Zolla, I'd like to discuss a project." });
+  const waHref = `https://wa.me/${toWaNumber(settings.whatsapp)}?text=${encodeURIComponent(waText)}`;
   const ref = useRef(null);
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -282,10 +285,16 @@ export default function CtaSection() {
               whileInView="show"
               viewport={{ once: true }}
             >
-              {[
-                ["Punya", "ide", "yang", "ingin"],
-                ["diwujudkan", "jadi", "produk?"],
-              ].map((line, li) => (
+              {t({
+                id: [
+                  ["Punya", "ide", "yang", "ingin"],
+                  ["diwujudkan", "jadi", "produk?"],
+                ],
+                en: [
+                  ["Got", "an", "idea", "you", "want"],
+                  ["to", "turn", "into", "a", "product?"],
+                ],
+              }).map((line, li) => (
                 <span key={li} className="block" style={{ color: li ? ORANGE : undefined }}>
                   {line.map((w, i) => (
                     <span key={i} className="mr-[0.22em] inline-block overflow-hidden pb-[0.08em] align-bottom last:mr-0">
@@ -311,8 +320,11 @@ export default function CtaSection() {
               viewport={{ once: true }}
               transition={{ duration: 0.9, ease: EASE, delay: 0.6 }}
             >
-              Website, aplikasi mobile, sampai solusi AI — dari riset, desain, hingga rilis.
-              <br className="hidden sm:block" /> Satu partner, end-to-end.
+              {t({
+                id: "Website, aplikasi mobile, sampai solusi AI — dari riset, desain, hingga rilis.",
+                en: "Websites, mobile apps, and AI solutions — from research and design to launch.",
+              })}
+              <br className="hidden sm:block" /> {t({ id: "Satu partner, end-to-end.", en: "One partner, end to end." })}
             </motion.p>
 
             <motion.div
@@ -329,7 +341,7 @@ export default function CtaSection() {
                   </span>
                 ))}
               </div>
-              <span className="text-[14px] font-medium text-neutral-700">{settings.clients_count}+ klien &amp; kolaborasi</span>
+              <span className="text-[14px] font-medium text-neutral-700">{settings.clients_count}+ {t({ id: "klien & kolaborasi", en: "clients & collaborations" })}</span>
             </motion.div>
 
             <motion.a
@@ -346,7 +358,7 @@ export default function CtaSection() {
               transition={{ type: "spring", stiffness: 260, damping: 18 }}
             >
               <span aria-hidden className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/30 blur-sm transition-transform duration-700 group-hover:translate-x-[480%]" />
-              <span className="relative">Mulai Diskusi Gratis</span>
+              <span className="relative">{t({ id: "Mulai Diskusi Gratis", en: "Start a Free Consultation" })}</span>
               <span className="relative transition-transform duration-300 group-hover:rotate-45">↗</span>
             </motion.a>
             <motion.p
@@ -356,7 +368,7 @@ export default function CtaSection() {
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 1 }}
             >
-              Konsultasi gratis · Respon cepat
+              {t({ id: "Konsultasi gratis · Respon cepat", en: "Free consultation · Quick response" })}
             </motion.p>
 
             {/* media sosial */}

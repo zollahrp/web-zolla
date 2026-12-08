@@ -66,7 +66,7 @@ export default function BlogForm({ onSubmit }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 bg-white p-6 rounded shadow"
+      className="space-y-4 rounded bg-white p-4 shadow sm:p-6"
     >
       <h2 className="text-xl font-semibold text-[#263650]">Tulis Blog Baru</h2>
 

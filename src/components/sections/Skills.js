@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 
 import { useEffect, useRef, useState } from "react";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
@@ -96,6 +97,7 @@ function SkillRow({ list, baseVelocity }) {
 }
 
 export default function Skills() {
+  const t = useT();
   const [rows, setRows] = useState(() => groupSkills(DEFAULT_SKILLS));
   useEffect(() => {
     let alive = true;
@@ -150,13 +152,13 @@ export default function Skills() {
             transition={{ duration: 0.8, ease: EASE }}
           >
             <span className="h-px w-6" style={{ background: ORANGE }} />
-            Keahlian
+            {t({ id: "Keahlian", en: "Skills" })}
           </motion.p>
           <h2
             id="skills-title"
             className={`${display.className} flex flex-wrap gap-x-[0.22em] text-[clamp(2.8rem,7vw,5.5rem)] leading-[0.9]`}
           >
-            {["Tools", "&", "Keahlian"].map((w, i) => (
+            {t({ id: ["Tools", "&", "Keahlian"], en: ["Tools", "&", "Skills"] }).map((w, i) => (
               <span key={w} className="inline-block overflow-hidden pb-1">
                 <motion.span
                   className="inline-block bg-gradient-to-r from-white/45 via-white to-white bg-clip-text text-transparent"

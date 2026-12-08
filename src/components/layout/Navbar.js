@@ -15,6 +15,36 @@ import {
 
 import { useState, useEffect, useRef } from "react";
 import { motion } from "motion/react";
+import Link from "next/link";
+import { localeOf, switchLocalePath } from "@/lib/i18n";
+
+const isLanding = (path) => path === "/" || path === "/en";
+
+/** Tombol ganti bahasa: ID / EN — pindah ke halaman yang sama di bahasa lain */
+function LangSwitch({ pathname, hash, className = "" }) {
+  const locale = localeOf(pathname);
+  return (
+    <div
+      className={`flex items-center rounded-full bg-neutral-900/5 p-0.5 text-[12px] font-semibold ring-1 ring-neutral-900/10 ${className}`}
+      role="group"
+      aria-label="Language / Bahasa"
+    >
+      {["id", "en"].map((l) => (
+        <Link
+          key={l}
+          href={`${switchLocalePath(pathname, l)}${hash || ""}`}
+          hrefLang={l}
+          aria-current={locale === l ? "true" : undefined}
+          className={`rounded-full px-2.5 py-1 uppercase transition-colors duration-300 ${
+            locale === l ? "bg-neutral-900 text-white" : "text-neutral-500 hover:text-neutral-900"
+          }`}
+        >
+          {l}
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 const navLinks = [
   { name: "Home", href: "home" },
@@ -32,7 +62,7 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeHash, setActiveHash] = useState("#home");
   // di landing page, navbar disembunyikan selama masih di paling atas
-  const [hidden, setHidden] = useState(pathname === "/");
+  const [hidden, setHidden] = useState(isLanding(pathname));
   const menuOpenRef = useRef(false);
   menuOpenRef.current = isMobileMenuOpen;
 
@@ -40,7 +70,7 @@ export default function Navbar() {
   // muncul lagi saat scroll ke atas atau saat berhenti scroll
   useEffect(() => {
     // hanya saat benar-benar di paling atas landing page
-    const inHero = () => pathname === "/" && window.scrollY < 40;
+    const inHero = () => isLanding(pathname) && window.scrollY < 40;
     let lastY = window.scrollY;
     let idle = null;
     const onScroll = () => {
@@ -67,11 +97,11 @@ export default function Navbar() {
   const handleScroll = (id) => {
     if (typeof window === "undefined") return;
 
-    const isHomePage = window.location.pathname === "/";
+    const isHomePage = isLanding(window.location.pathname);
 
     // Kalau bukan di landing page, langsung redirect ke landing + id
     if (!isHomePage) {
-      window.location.href = `/#${id}`;
+      window.location.href = `${localeOf(window.location.pathname) === "en" ? "/en" : "/"}#${id}`;
       return;
     }
 
@@ -110,7 +140,7 @@ export default function Navbar() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const isLandingPage = window.location.pathname === "/";
+    const isLandingPage = isLanding(window.location.pathname);
 
     // Kalau bukan landing page, reset activeHash & stop scroll spy
     if (!isLandingPage) {
@@ -158,7 +188,7 @@ export default function Navbar() {
 
     window.addEventListener("scroll", handleScrollSpy);
     return () => window.removeEventListener("scroll", handleScrollSpy);
-  }, []);
+  }, [pathname]);
 
   // Kalau lagi di halaman dashboard, jangan render navbar
   if (pathname.startsWith("/zaga")) return null;
@@ -191,7 +221,8 @@ export default function Navbar() {
               active: activeHash === `#${link.href}`,
             }))}
           />
-          <div className="flex items-center gap-4">
+          <div className="relative z-20 flex items-center gap-3">
+            <LangSwitch pathname={pathname} hash={activeHash} />
             <NavbarButton
               variant="dark"
               onClick={() => handleScroll("blogs")}
@@ -234,6 +265,7 @@ export default function Navbar() {
             ))}
             <div className="flex w-full flex-col gap-4">
               <div className="flex items-center gap-4">
+                <LangSwitch pathname={pathname} hash={activeHash} />
                 <NavbarButton
                   variant="primary"
                   onClick={() => handleScroll("blogs")}

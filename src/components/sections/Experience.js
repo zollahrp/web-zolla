@@ -1,6 +1,7 @@
 "use client";
+import { pick, translateDate, useLocale, useT } from "@/lib/i18n";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
 import {
   MotionConfig,
@@ -83,12 +84,13 @@ function DigitColumn({ digit, ghost }) {
 }
 
 function Odometer({ year, ghostCols }) {
+  const t = useT();
   const digits = String(year).padStart(4, "0").split("").map(Number);
   return (
     <div
       className={`${display.className} flex text-[clamp(7.5rem,21vw,19rem)] leading-none tracking-[-0.01em]`}
       aria-live="polite"
-      aria-label={`Tahun ${year}`}
+      aria-label={`${t({ id: "Tahun", en: "Year" })} ${year}`}
     >
       {digits.map((d, i) => (
         <DigitColumn key={i} digit={d} ghost={ghostCols[i]} />
@@ -98,6 +100,7 @@ function Odometer({ year, ghostCols }) {
 }
 
 function Item({ item, lit, current, index }) {
+  const locale = useLocale();
   return (
     <motion.li
       className="relative grid grid-cols-[3.2rem_1fr] gap-x-4 border-t border-white/10 py-4 sm:grid-cols-[4rem_1fr] sm:py-5"
@@ -128,10 +131,18 @@ function Item({ item, lit, current, index }) {
         animate={{ opacity: lit ? 1 : 0.28, x: lit ? 0 : -4 }}
         transition={{ duration: 0.7, ease: EASE }}
       >
-        <h3 className="text-[15px] font-bold leading-snug text-white sm:text-[19px]">{item.position}</h3>
+        {/* baris atas: nama perusahaan (besar) · lokasi di kanan */}
+        <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+          <h3 className="text-[15px] font-bold leading-snug text-white sm:text-[19px]">{item.company}</h3>
+          {item.location && (
+            <span className="shrink-0 text-[12px] text-white/45 sm:text-right sm:text-[13px]">{item.location}</span>
+          )}
+        </div>
+        {/* bawah: posisi · divisi · periode */}
         <p className="mt-1 text-[12px] text-white/55 sm:text-[13px]">
-          {item.company}
-          <span className="hidden sm:inline"> · {item.period}</span>
+          {pick(item, "position", locale)}
+          {item.division && <> · {pick(item, "division", locale)}</>}
+          <span className="hidden sm:inline"> · {translateDate(item.period, locale)}</span>
         </p>
       </motion.div>
     </motion.li>
@@ -139,9 +150,13 @@ function Item({ item, lit, current, index }) {
 }
 
 export default function Experience() {
+  const t = useT();
   const [data, setData] = useState(FALLBACK);
   const [step, setStep] = useState(0);
   const trackRef = useRef(null);
+  const windowRef = useRef(null);
+  const listRef = useRef(null);
+  const [listY, setListY] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -178,6 +193,22 @@ export default function Experience() {
   const year = years[Math.min(step, years.length - 1)];
   const firstLit = items.findIndex((i) => yearOf(i.period) === year);
 
+  // daftar kanan dibatasi tingginya (tidak menabrak navbar); geser otomatis ke tahun aktif
+  useLayoutEffect(() => {
+    const measure = () => {
+      const win = windowRef.current;
+      const list = listRef.current;
+      const li = list?.children[Math.max(0, firstLit)];
+      if (!win || !list || !li) return;
+      const max = Math.max(0, list.scrollHeight - win.clientHeight);
+      // sisakan sedikit item sebelumnya di atas supaya terasa bersambung
+      setListY(-Math.min(max, Math.max(0, li.offsetTop - 28)));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [firstLit, items]);
+
   return (
     <MotionConfig reducedMotion="user">
       <section
@@ -210,7 +241,7 @@ export default function Experience() {
                   transition={{ duration: 0.8, ease: EASE }}
                 >
                   <span className="h-px w-6" style={{ background: ORANGE }} />
-                  Pengalaman
+                  {t({ id: "Pengalaman", en: "Experience" })}
                 </motion.p>
                 <motion.h2
                   id="experience-title"
@@ -220,7 +251,7 @@ export default function Experience() {
                   viewport={{ once: true }}
                   transition={{ duration: 1, ease: EASE, delay: 0.1 }}
                 >
-                  Mundur ke belakang.
+                  {t({ id: "Mundur ke belakang.", en: "Looking back." })}
                 </motion.h2>
 
                 <div className="mt-6 flex items-center gap-5 sm:mt-10 lg:gap-7">
@@ -249,7 +280,16 @@ export default function Experience() {
               </div>
 
               {/* kanan: daftar pengalaman — tahun aktif menyala, sisanya meredup */}
-              <ul className="border-b border-white/10">
+              <div
+                ref={windowRef}
+                className="relative max-h-[44svh] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_90%,transparent)] lg:max-h-[calc(100svh-14rem)]"
+              >
+              <motion.ul
+                ref={listRef}
+                className="relative border-b border-white/10 py-3"
+                animate={{ y: listY }}
+                transition={{ duration: 0.9, ease: EASE }}
+              >
                 {items.map((item, i) => (
                   <Item
                     key={item.id ?? `${item.position}-${i}`}
@@ -259,7 +299,8 @@ export default function Experience() {
                     current={i === firstLit}
                   />
                 ))}
-              </ul>
+              </motion.ul>
+              </div>
             </div>
           </div>
         </div>

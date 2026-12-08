@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
+import { orNull, saveWithOptional } from "@/lib/saveOptional";
 import { NextResponse } from "next/server";
 
 // READ Single Project
@@ -33,14 +34,15 @@ export async function PUT(req, { params }) {
   const { id } = params;
   const body = await req.json();
 
-  const { title, desc, category, date, tech, link, image, featured, featured_order } = body;
+  const { title, desc, category, date, tech, link, image, featured, featured_order, title_en, desc_en } = body;
 
   const row = { title, desc, category, date, tech, image, link }; // tambahin `link`
-  const extra = featured === undefined ? {} : { featured: !!featured, featured_order: featured_order ?? null };
-
-  let { error } = await supabase.from("portfolio").update({ ...row, ...extra }).eq("id", id);
-  // kolom featured belum dibuat (SQL supabase/dinamis.sql belum dijalankan) → simpan tanpa itu
-  if (error && /featured/.test(error.message)) ({ error } = await supabase.from("portfolio").update(row).eq("id", id));
+  const { error } = await saveWithOptional((r) => supabase.from("portfolio").update(r).eq("id", id), row, {
+    featured: featured === undefined ? undefined : !!featured,
+    featured_order: featured === undefined ? undefined : featured_order ?? null,
+    title_en: orNull(title_en),
+    desc_en: orNull(desc_en),
+  });
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

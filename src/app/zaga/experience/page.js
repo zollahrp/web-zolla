@@ -59,9 +59,9 @@ export default function ExperiencePage() {
 
   return (
     <AuthGuard>
-      <div className="p-6">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-2xl font-semibold text-[#263650]">
+      <div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-semibold text-[#263650] sm:text-2xl">
             Kelola <span className="text-[#FD853A]">Pengalaman Kerja</span>
           </h1>
           <button
@@ -69,7 +69,7 @@ export default function ExperiencePage() {
               setEditing(null);
               setShowModal(true);
             }}
-            className="bg-[#FD853A] text-white px-4 py-2 rounded"
+            className="rounded bg-[#FD853A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e56e20] sm:text-base"
           >
             + Tambah Pengalaman
           </button>

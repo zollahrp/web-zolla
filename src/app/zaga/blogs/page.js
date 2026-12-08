@@ -66,8 +66,8 @@ export default function BlogDashboardPage() {
 
   return (
     <AuthGuard>
-      <div className="p-10 space-y-10">
-        <h1 className="text-3xl font-bold text-[#263650]">Kelola Blog</h1>
+      <div className="space-y-8">
+        <h1 className="text-xl font-bold text-[#263650] sm:text-2xl">Kelola Blog</h1>
 
         <BlogForm onSubmit={handleAddBlog} />
 

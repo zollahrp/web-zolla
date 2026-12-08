@@ -1,29 +1,29 @@
-'use client'
-import { notFound } from 'next/navigation'
-import React, { Children, useEffect } from 'react'
-import { useState } from 'react'
+"use client";
 
-function AuthGuard({ children } ){
-    const [cektoken, setCekToken] = useState(false)
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
 
-    useEffect(() => {
-        // ambil token dari localStorage
-        const token = localStorage.getItem("token")
+// Cek sesi login langsung dari Supabase (bukan dari salinan token di localStorage,
+// yang bisa hilang/basi di Safari iPhone) — kalau belum login, kembali ke /masuk.
+function AuthGuard({ children }) {
+  const router = useRouter();
+  const [ok, setOk] = useState(false);
 
-        // jika token tidak ada, redirect ke halaman not found
-        if (!token) {
-            notFound()
-        } else {
-            setCekToken(true)
-        }
-    }, [])
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      if (data?.session) setOk(true);
+      else router.replace("/masuk");
+    });
+    return () => {
+      alive = false;
+    };
+  }, [router]);
 
-    if (!cektoken) {
-        return null
-    }
-  return (
-    <>{children}</>
-  )
+  if (!ok) return null;
+  return <>{children}</>;
 }
 
-export default AuthGuard
+export default AuthGuard;

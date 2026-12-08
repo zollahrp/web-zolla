@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Dropzone from "react-dropzone";
 import { FiX } from "react-icons/fi";
 import { supabase } from "@/lib/supabaseClient";
 import Swal from "sweetalert2";
+import EnglishFields from "@/components/dashboard/shared/EnglishFields";
+import PeriodPicker from "@/components/dashboard/shared/PeriodPicker";
+import ImageInfo, { formatBytes } from "@/components/dashboard/shared/ImageInfo";
+import UploadProgress from "@/components/dashboard/shared/UploadProgress";
+import { toWebp } from "@/lib/toWebp";
 
 export default function PortfolioModal({
   isOpen,
@@ -35,7 +40,7 @@ export default function PortfolioModal({
   ]);
   const [newCategory, setNewCategory] = useState("");
 
-  const [allTechs] = useState([
+  const [allTechs, setAllTechs] = useState([
     "html",
     "css",
     "js",
@@ -45,6 +50,20 @@ export default function PortfolioModal({
     "tailwind",
     "figma",
   ]);
+  const [newTech, setNewTech] = useState("");
+  const endIncomplete = useRef(false);
+
+  // teknologi yang pernah dipakai di proyek lain ikut muncul sebagai pilihan
+  useEffect(() => {
+    fetch("/api/portfolio")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => {
+        if (!Array.isArray(list)) return;
+        const used = list.flatMap((p) => (Array.isArray(p.tech) ? p.tech : []));
+        setAllTechs((prev) => [...new Set([...prev, ...used.map((t) => String(t).toLowerCase())])]);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -67,12 +86,18 @@ export default function PortfolioModal({
         setForm({
           title: initialData.title || "",
           desc: initialData.desc || "",
-          category: initialData.category || "",
+          category: Array.isArray(initialData.category)
+            ? initialData.category
+            : initialData.category
+            ? [initialData.category]
+            : [],
           date: initialData.date || "",
           image: Array.isArray(initialData.image) ? initialData.image : [],
           tech: Array.isArray(initialData.tech) ? initialData.tech : [],
           id: initialData.id, 
           link: initialData.link || "",
+          title_en: initialData.title_en || "",
+          desc_en: initialData.desc_en || "",
           featured: !!initialData.featured,
           featured_order: initialData.featured_order ?? "",
         });
@@ -90,22 +115,32 @@ export default function PortfolioModal({
         });
       }
     }
+    endIncomplete.current = false;
+    if (isOpen && Array.isArray(initialData?.tech)) {
+      setAllTechs((prev) => [...new Set([...prev, ...initialData.tech.map((t) => String(t).toLowerCase())])]);
+    }
   }, [initialData, isOpen]);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  // konversi WebP saat gambar dipilih: { stage, file, result, note } | null
+  const [converting, setConverting] = useState(null);
+  // upload saat simpan: { done, total } | null
+  const [uploadingImages, setUploadingImages] = useState(null);
+
   const uploadImagesToSupabase = async (files) => {
     const uploadedUrls = [];
 
-    for (const file of files) {
+    for (const [i, file] of files.entries()) {
+      setUploadingImages({ done: i, total: files.length });
       const fileExt = file.name.split(".").pop();
-      const fileName = `${Date.now()}-${Math.random()}.${fileExt}`;
+      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
 
       const { error } = await supabase.storage
         .from("project-images")
-        .upload(fileName, file);
+        .upload(fileName, file, { contentType: file.type });
 
       if (error) throw new Error("Upload gagal: " + error.message);
 
@@ -128,35 +163,80 @@ export default function PortfolioModal({
     }));
   };
 
+  // tambah kategori baru → langsung tercentang & tersimpan ke daftar kategori
   const handleAddCategory = async () => {
-    if (newCategory && !allCategories.includes(newCategory)) {
-      setAllCategories((prev) => [...prev, newCategory]);
-      setForm((prev) => ({ ...prev, category: newCategory }));
-
-      await fetch("/api/portfolio/categories", {
+    const name = newCategory.trim();
+    if (!name) return;
+    const exists = allCategories.find((c) => c.toLowerCase() === name.toLowerCase());
+    const finalName = exists || name;
+    if (!exists) {
+      setAllCategories((prev) => [...prev, finalName]);
+      fetch("/api/portfolio/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newCategory }),
-      });
+        body: JSON.stringify({ name: finalName }),
+      }).catch(() => {});
+    }
+    setForm((prev) => ({
+      ...prev,
+      category: (prev.category || []).includes(finalName) ? prev.category : [...(prev.category || []), finalName],
+    }));
+    setNewCategory("");
+  };
 
-      setNewCategory("");
+  // tambah teknologi baru → langsung terpilih
+  const handleAddTech = () => {
+    const name = newTech.trim().toLowerCase();
+    if (!name) return;
+    setAllTechs((prev) => (prev.includes(name) ? prev : [...prev, name]));
+    setForm((prev) => ({
+      ...prev,
+      tech: (prev.tech || []).includes(name) ? prev.tech : [...(prev.tech || []), name],
+    }));
+    setNewTech("");
+  };
+
+  // Enter di kolom "tambah" tidak mengirim form, tapi menambah item
+  const onEnter = (fn) => (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      fn();
     }
   };
 
-  const handleImageDrop = (acceptedFiles) => {
-    const imagePreviews = acceptedFiles.map((file) =>
-      Object.assign(file, {
-        preview: URL.createObjectURL(file),
-      })
-    );
+  // gambar langsung diubah ke WebP saat dipilih; di-upload nanti saat Simpan
+  const handleImageDrop = async (acceptedFiles) => {
+    if (!acceptedFiles.length) return;
+    const converted = [];
+    for (const [i, original] of acceptedFiles.entries()) {
+      const note = acceptedFiles.length > 1 ? `Gambar ${i + 1}/${acceptedFiles.length}` : "";
+      setConverting({ stage: "convert", file: original, result: null, note });
+      // beri waktu layar menggambar animasi sebelum konversi (cukup berat) dimulai
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const file = await toWebp(original, { maxSize: 1920 });
+      converted.push(Object.assign(file, { preview: URL.createObjectURL(file), originalSize: original.size }));
+    }
+    setConverting(null);
     setForm((prev) => ({
       ...prev,
-      image: [...(prev.image || []), ...imagePreviews],
+      image: [...(prev.image || []), ...converted],
     }));
   };
 
+  const removeImage = (idx) =>
+    setForm((prev) => ({ ...prev, image: prev.image.filter((_, i) => i !== idx) }));
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!form.date) {
+      Swal.fire("Tanggal belum diisi", "Pilih bulan dan tahun mulai proyek.", "warning");
+      return;
+    }
+    if (endIncomplete.current) {
+      Swal.fire("Tanggal belum lengkap", "Lengkapi bulan dan tahun selesai, atau kosongkan keduanya.", "warning");
+      return;
+    }
 
     const newImages = form.image.filter((img) => typeof img !== "string");
     const oldImages = form.image.filter((img) => typeof img === "string");
@@ -165,7 +245,9 @@ export default function PortfolioModal({
     if (newImages.length > 0) {
       try {
         uploadedUrls = await uploadImagesToSupabase(newImages);
+        setUploadingImages(null);
       } catch (error) {
+        setUploadingImages(null);
         Swal.fire({
           icon: "error",
           title: "Upload Gagal",
@@ -183,6 +265,8 @@ export default function PortfolioModal({
       tech: Array.isArray(form.tech) ? form.tech : [],
       image: [...oldImages, ...uploadedUrls],
       link: form.link || "",
+      title_en: form.title_en || "",
+      desc_en: form.desc_en || "",
       featured: !!form.featured,
       featured_order: form.featured && form.featured_order !== "" ? Number(form.featured_order) : null,
     };
@@ -223,8 +307,8 @@ export default function PortfolioModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-4">
-      <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-lg space-y-4">
+    <div className="fixed inset-0 bg-black/50 z-50 flex justify-center overflow-y-auto px-4 py-6">
+      <div className="my-auto bg-white rounded-xl p-6 w-full max-w-2xl shadow-lg space-y-4">
         <div className="flex justify-between items-center mb-2">
           <h2 className="text-xl font-bold">Form Portofolio</h2>
           <button
@@ -252,13 +336,26 @@ export default function PortfolioModal({
             placeholder="Deskripsi"
             className="input w-full"
           />
-          <input
-            name="date"
-            value={form.date}
-            onChange={handleChange}
-            required
-            placeholder="Tanggal (e.g. Jul 2025)"
-            className="input w-full"
+          <EnglishFields filled={!!(form.title_en || form.desc_en)}>
+            <input
+              name="title_en"
+              value={form.title_en || ""}
+              onChange={handleChange}
+              placeholder="Project title (English)"
+              className="input w-full bg-white"
+            />
+            <input
+              name="desc_en"
+              value={form.desc_en || ""}
+              onChange={handleChange}
+              placeholder="Description (English)"
+              className="input w-full bg-white"
+            />
+          </EnglishFields>
+          <PeriodPicker
+            value={form.date || ""}
+            onChange={(date) => setForm((prev) => ({ ...prev, date }))}
+            onIncomplete={(v) => (endIncomplete.current = v)}
           />
 
           {/* Kategori */}
@@ -270,14 +367,14 @@ export default function PortfolioModal({
                   <input
                     type="checkbox"
                     value={cat}
-                    checked={form.category.includes(cat)}
+                    checked={(form.category || []).includes(cat)}
                     onChange={(e) => {
                       const checked = e.target.checked;
                       setForm((prev) => ({
                         ...prev,
                         category: checked
-                          ? [...prev.category, cat]
-                          : prev.category.filter((c) => c !== cat),
+                          ? [...(prev.category || []), cat]
+                          : (prev.category || []).filter((c) => c !== cat),
                       }));
                     }}
                   />
@@ -291,6 +388,7 @@ export default function PortfolioModal({
                 placeholder="Tambah kategori baru"
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
+                onKeyDown={onEnter(handleAddCategory)}
                 className="input flex-1"
               />
               <button
@@ -305,7 +403,9 @@ export default function PortfolioModal({
 
           {/* Teknologi */}
           <div>
-            <label className="block font-medium text-sm mb-1">Teknologi</label>
+            <label className="block font-medium text-sm mb-1">
+              Teknologi <span className="font-normal text-gray-400">(klik untuk pilih)</span>
+            </label>
             <div className="flex flex-wrap gap-2">
               {allTechs.map((tech) => (
                 <button
@@ -315,12 +415,25 @@ export default function PortfolioModal({
                   className={`border px-2 py-1 rounded text-sm ${
                     (form.tech || []).includes(tech)
                       ? "bg-[#FD853A] text-white border-[#FD853A]"
-                      : "text-gray-700"
+                      : "border-gray-300 bg-white text-gray-600 hover:border-[#FD853A]"
                   }`}
                 >
                   {tech.toUpperCase()}
                 </button>
               ))}
+            </div>
+            <div className="mt-2 flex gap-2">
+              <input
+                type="text"
+                placeholder="Tambah teknologi baru (mis. Flutter)"
+                value={newTech}
+                onChange={(e) => setNewTech(e.target.value)}
+                onKeyDown={onEnter(handleAddTech)}
+                className="input flex-1"
+              />
+              <button type="button" onClick={handleAddTech} className="btn btn-secondary">
+                Tambah
+              </button>
             </div>
           </div>
 
@@ -328,7 +441,7 @@ export default function PortfolioModal({
             name="link"
             value={form.link || ""}
             onChange={handleChange}
-            placeholder="Tautan proyek (optional)"
+            placeholder="Tautan proyek (opsional) — mis. https://gizify.id"
             className="input w-full"
           />
 
@@ -362,31 +475,69 @@ export default function PortfolioModal({
             <label className="block font-medium text-sm mb-1">
               Upload Gambar
             </label>
-            <Dropzone onDrop={handleImageDrop} accept={{ "image/*": [] }}>
+            <Dropzone onDrop={handleImageDrop} accept={{ "image/*": [] }} disabled={!!converting || !!uploadingImages}>
               {({ getRootProps, getInputProps }) => (
                 <div
                   {...getRootProps()}
                   className="border border-dashed border-gray-400 p-4 rounded-lg cursor-pointer text-center hover:bg-gray-50"
                 >
                   <input {...getInputProps()} />
-                  <p className="text-gray-600 text-sm">
-                    Drag & drop gambar ke sini, atau klik untuk memilih
-                  </p>
+                  {converting ? (
+                    <UploadProgress {...converting} />
+                  ) : (
+                    <p className="text-gray-600 text-sm">
+                      Drag & drop gambar ke sini, atau klik untuk memilih
+                      <span className="mt-0.5 block text-xs text-gray-400">
+                        Bisa beberapa sekaligus · landscape 16:9 disarankan · otomatis jadi WebP maks. 1920px
+                      </span>
+                    </p>
+                  )}
                 </div>
               )}
             </Dropzone>
 
-            {/* Preview */}
-            <div className="flex gap-2 mt-3 flex-wrap">
-              {(form.image || []).map((img, idx) => (
-                <img
-                  key={idx}
-                  src={typeof img === "string" ? img : img.preview}
-                  alt="preview"
-                  className="w-20 h-20 object-cover rounded"
-                />
-              ))}
-            </div>
+            {/* Preview + ukuran */}
+            {(form.image || []).length > 0 && (
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {form.image.map((img, idx) => {
+                  const isNew = typeof img !== "string";
+                  return (
+                    <div key={isNew ? img.preview : img} className="relative">
+                      <img
+                        src={isNew ? img.preview : img}
+                        alt="preview"
+                        className="aspect-video w-full rounded border border-gray-200 object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(idx)}
+                        disabled={!!uploadingImages}
+                        aria-label="Hapus gambar"
+                        className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white hover:bg-red-600"
+                      >
+                        <FiX size={14} />
+                      </button>
+                      {idx === 0 && (
+                        <span className="absolute left-1 top-1 rounded bg-[#FD853A] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                          Sampul
+                        </span>
+                      )}
+                      {isNew ? (
+                        <p className="mt-1 text-xs text-gray-500">
+                          {formatBytes(img.size)} · {img.type === "image/webp" ? "WEBP" : img.type.split("/")[1]?.toUpperCase()}
+                          {img.originalSize > img.size && (
+                            <span className="text-green-600"> (asli {formatBytes(img.originalSize)})</span>
+                          )}
+                          <span className="block text-amber-600">Belum di-upload</span>
+                        </p>
+                      ) : (
+                        <ImageInfo src={img} />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="flex justify-end gap-2">
@@ -397,8 +548,21 @@ export default function PortfolioModal({
             >
               Batal
             </button>
-            <button type="submit" className="btn btn-primary">
-              {form.id ? "Update" : "Tambah"}
+            <button
+              type="submit"
+              disabled={!!converting || !!uploadingImages}
+              className="btn btn-primary inline-flex items-center gap-2 disabled:opacity-70"
+            >
+              {uploadingImages ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/50 border-t-white" />
+                  Meng-upload gambar {uploadingImages.done + 1}/{uploadingImages.total}…
+                </>
+              ) : form.id ? (
+                "Update"
+              ) : (
+                "Tambah"
+              )}
             </button>
           </div>
         </form>
