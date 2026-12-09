@@ -1,4 +1,5 @@
 "use client";
+import { cvUrl } from "@/lib/cv";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { FiUser } from "react-icons/fi";
@@ -153,7 +154,7 @@ export default function About() {
           >
             {/* Button Download CV */}
             <a
-              href="https://rcljtsnaqwlqnbwknsdm.supabase.co/storage/v1/object/public/cv-files/CV_Zolla%20Perdana%20Putra%20Harahap.pdf"
+              href={cvUrl()}
               download
               className="relative w-[300px] block group"
             >

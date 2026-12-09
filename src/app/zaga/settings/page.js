@@ -6,6 +6,7 @@ import { FiSettings } from "react-icons/fi";
 import AuthGuard from "@/lib/AuthGuard";
 import { supabase } from "@/lib/supabaseClient";
 import { DEFAULT_SETTINGS } from "@/lib/siteSettings";
+import CvUploader from "@/components/dashboard/shared/CvUploader";
 
 const FIELDS = [
   {
@@ -49,11 +50,13 @@ export default function SettingsPage() {
 
   return (
     <AuthGuard>
-      <div className="max-w-xl space-y-6">
+      <div className="max-w-3xl space-y-6">
         <div className="flex items-center gap-2">
           <FiSettings className="text-[#FD853A]" size={22} />
           <h1 className="text-2xl font-bold text-[#263650]">Pengaturan Website</h1>
         </div>
+
+        <CvUploader />
 
         {missingTable && (
           <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">

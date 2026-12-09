@@ -126,3 +126,12 @@ select * from (values
   ('Lingkar Hijau', 9)
 ) as v(name, sort)
 where not exists (select 1 from public.clients);
+
+-- 9) Izin upload / ganti CV dari dashboard (bucket cv-files)
+--    Hanya perlu dijalankan kalau upload CV di Pengaturan gagal dengan pesan soal "policy" / "row-level security".
+drop policy if exists "cv: admin boleh lihat" on storage.objects;
+create policy "cv: admin boleh lihat" on storage.objects for select to authenticated using (bucket_id = 'cv-files');
+drop policy if exists "cv: admin boleh upload" on storage.objects;
+create policy "cv: admin boleh upload" on storage.objects for insert to authenticated with check (bucket_id = 'cv-files');
+drop policy if exists "cv: admin boleh ganti" on storage.objects;
+create policy "cv: admin boleh ganti" on storage.objects for update to authenticated using (bucket_id = 'cv-files') with check (bucket_id = 'cv-files');

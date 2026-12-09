@@ -1,5 +1,6 @@
 // Hanya dipakai di server (komponen server LandingPage).
 import { createClient } from "@supabase/supabase-js";
+import { CV_BUCKET, CV_PATH } from "@/lib/cv";
 
 // Seberapa sering data beranda diperbarui dari database (detik).
 // Perubahan di dashboard muncul di website paling lambat selama ini.
@@ -25,13 +26,17 @@ const run = async (query) => {
 
 /** Semua data beranda, diambil sekaligus di server. */
 export async function getLandingData() {
-  const [experiences, portfolio, achievements, skills, clients, settings] = await Promise.all([
+  const [experiences, portfolio, achievements, skills, clients, settings, cvFiles] = await Promise.all([
     run(supabase.from("experiences").select("*").order("created_at", { ascending: false })),
     run(supabase.from("portfolio").select("*")),
     run(supabase.from("achievements").select("*")),
     run(supabase.from("skills").select("*")),
     run(supabase.from("clients").select("id, name, logo, sort").order("sort").order("id")),
     run(supabase.from("site_settings").select("key, value")),
+    run(supabase.storage.from(CV_BUCKET).list("", { search: CV_PATH, limit: 5 })),
   ]);
-  return { experiences, portfolio, achievements, skills, clients, settings };
+  // waktu update CV (untuk ?v= di alamatnya) — null kalau tidak ditemukan
+  const cvFile = cvFiles?.find((f) => f.name === CV_PATH);
+  const cv = cvFile ? { updatedAt: cvFile.updated_at || cvFile.created_at } : null;
+  return { experiences, portfolio, achievements, skills, clients, settings, cv };
 }
