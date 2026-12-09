@@ -7,13 +7,12 @@ import Achievement from "./sections/Achievement";
 import CtaSection from "./sections/CtaSection";
 // import BlogPreview from "./sections/BlogPreview";
 import Experience from "./sections/Experience";
-import LenisWrapper from "@/components/LenisWrapper";
 import ScrollRestorer from "@/components/ScrollRestorer";
+import OffscreenPauser from "@/components/OffscreenPauser";
 
 export default function LandingPage() {
   return (
     <>
-      {/* <LenisWrapper /> */}
       <Home />
       <Experience />
       <Skills />
@@ -23,6 +22,7 @@ export default function LandingPage() {
       {/* <Contact /> — dihapus dari halaman */}
       <CtaSection />
       <ScrollRestorer />
+      <OffscreenPauser />
     </>
   );
 }

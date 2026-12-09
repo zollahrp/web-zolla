@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useScroll,
   useSpring,
@@ -162,9 +163,12 @@ function VelocityRow({ list, baseVelocity, reduce }) {
   const hoverFactor = useSpring(1, { stiffness: 120, damping: 20 });
   const direction = useRef(1);
   const x = useTransform(baseX, (v) => `${wrap(-100 / COPIES, 0, v)}%`);
+  // animasi hanya jalan saat baris terlihat di layar (hemat CPU/GPU saat di-scroll jauh)
+  const rowRef = useRef(null);
+  const inView = useInView(rowRef, { margin: "150px 0px" });
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !inView) return;
     const vf = velocityFactor.get();
     if (vf < 0) direction.current = -1;
     else if (vf > 0) direction.current = 1;
@@ -177,6 +181,7 @@ function VelocityRow({ list, baseVelocity, reduce }) {
 
   return (
     <div
+      ref={rowRef}
       className="clients-marquee clients-row relative overflow-hidden"
       onMouseEnter={() => hoverFactor.set(0.18)}
       onMouseLeave={() => hoverFactor.set(1)}
@@ -198,7 +203,8 @@ export default function ClientsMarquee() {
   const loading = fromDb === undefined;
   const list = fromDb && fromDb.length ? fromDb : CLIENTS;
 
-  // Saat lembaran gelap Services naik, marquee "tenggelam": turun pelan, mengecil, meredup, blur.
+  // Saat lembaran gelap Services naik, marquee "tenggelam": turun pelan, mengecil, meredup.
+  // (tanpa blur — blur pada seluruh section berat saat di-scroll, terutama di Mac/Retina)
   const sectionRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["end end", "end start"] });
   const sink = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.6 });
@@ -206,7 +212,6 @@ export default function ClientsMarquee() {
   const sinkY = useTransform(sink, [0.6, 1], [0, 100]);
   const sinkScale = useTransform(sink, [0.6, 1], [1, 0.92]);
   const sinkOpacity = useTransform(sink, [0.7, 1], [1, 0.3]);
-  const sinkBlur = useTransform(sink, [0.75, 1], ["blur(0px)", "blur(5px)"]);
 
   return (
     <section
@@ -215,7 +220,7 @@ export default function ClientsMarquee() {
       className={`${grotesk.className} relative w-full overflow-hidden bg-[#EEEEEE] py-12`}
     >
       <motion.div
-        style={reduce ? undefined : { y: sinkY, scale: sinkScale, opacity: sinkOpacity, filter: sinkBlur }}
+        style={reduce ? undefined : { y: sinkY, scale: sinkScale, opacity: sinkOpacity }}
         className="origin-top"
       >
       <motion.div

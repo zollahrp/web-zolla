@@ -181,8 +181,7 @@ function AllProjectsTile({ i }) {
         />
         <span
           aria-hidden
-          className="absolute -right-16 -top-16 h-56 w-56 rounded-full blur-[70px] transition-opacity duration-700 group-hover:opacity-0"
-          style={{ background: ORANGE, opacity: 0.35 }}
+          className="glow-orange absolute -right-[134px] -top-[134px] h-[364px] w-[364px] opacity-[0.35] transition-opacity duration-700 group-hover:opacity-0"
         />
         <span className="relative flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.3em] text-white/55 transition-colors duration-500 group-hover:text-white/85">
           <span className="h-px w-6 bg-current" />

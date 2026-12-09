@@ -15,6 +15,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  useInView,
 } from "motion/react";
 import {
   IconApi,
@@ -182,6 +183,9 @@ function Caret() {
 
 /** Label peran yang diketik, ditahan, dihapus, lalu berganti ke peran berikutnya. */
 function TypedLabel({ reduce, start }) {
+  // berhenti mengetik saat hero tidak terlihat (tidak render ulang tiap 70 ms di belakang layar)
+  const boxRef = useRef(null);
+  const visible = useInView(boxRef, { margin: "100px 0px" });
   const [idx, setIdx] = useState(0);
   const [n, setN] = useState(0);
   const [dir, setDir] = useState(1);
@@ -189,13 +193,13 @@ function TypedLabel({ reduce, start }) {
 
   // tanpa animasi: cukup ganti peran tiap 2,5 detik
   useEffect(() => {
-    if (!reduce) return;
+    if (!reduce || !visible) return;
     const id = setInterval(() => setIdx((i) => (i + 1) % ROLES.length), 2500);
     return () => clearInterval(id);
-  }, [reduce]);
+  }, [reduce, visible]);
 
   useEffect(() => {
-    if (reduce || !start) return;
+    if (reduce || !start || !visible) return;
     let delay = dir > 0 ? 70 : 32;
     if (dir > 0 && n >= full.length) delay = 2200;
     if (dir < 0 && n <= 0) delay = 260;
@@ -207,13 +211,13 @@ function TypedLabel({ reduce, start }) {
       } else setN((v) => v + dir);
     }, delay);
     return () => clearTimeout(t);
-  }, [n, dir, reduce, start, full.length]);
+  }, [n, dir, reduce, start, visible, full.length]);
 
   const shown = reduce ? full : full.slice(0, n);
   const [a, b = ""] = shown.split("\n");
   const caretOnFirst = shown.indexOf("\n") === -1;
   return (
-    <div className="relative border border-dashed px-2 py-1" style={{ borderColor: ORANGE }}>
+    <div ref={boxRef} className="relative border border-dashed px-2 py-1" style={{ borderColor: ORANGE }}>
       <Handle className="-left-[5px] -top-[5px]" />
       <Handle className="-right-[5px] -top-[5px]" />
       <Handle className="-bottom-[5px] -left-[5px]" />
@@ -269,13 +273,15 @@ function Swatches() {
 /** Panel Explorer ala VS Code — sorotan file aktif berpindah dengan mulus. */
 function Explorer({ reduce }) {
   const [active, setActive] = useState(0);
+  const boxRef = useRef(null);
+  const visible = useInView(boxRef, { margin: "100px 0px" }); // berhenti saat tidak terlihat
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !visible) return;
     const id = setInterval(() => setActive((i) => (i + 1) % ACTIVE_CYCLE.length), 2600);
     return () => clearInterval(id);
-  }, [reduce]);
+  }, [reduce, visible]);
   return (
-    <div className="w-[186px] overflow-hidden rounded-[4px] border border-black/40 bg-[#252526] text-[10.5px] text-[#CCCCCC] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.5)]">
+    <div ref={boxRef} className="w-[186px] overflow-hidden rounded-[4px] border border-black/40 bg-[#252526] text-[10.5px] text-[#CCCCCC] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.5)]">
       <div className="flex items-center justify-between px-3 pb-1 pt-1.5 text-[9px] font-medium tracking-[0.1em] text-[#BBBBBB]">
         EXPLORER
         <IconDots size={12} />

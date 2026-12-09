@@ -86,11 +86,13 @@ function DepthPhoto({ a, k, t }) {
     return `blur(${(d * 7).toFixed(1)}px) grayscale(${Math.min(1, d * 0.7).toFixed(2)})`;
   });
   const zIndex = useTransform(rel, (r) => 100 - Math.round(Math.abs(r) * 10));
+  // foto yang sudah jauh (tak terlihat) tidak digambar sama sekali → blur-nya tidak membebani GPU
+  const visibility = useTransform(rel, (r) => (Math.abs(r) >= 1.95 ? "hidden" : "visible"));
 
   return (
     <motion.div
       className="absolute left-1/2 top-1/2 -ml-[41vw] -mt-[25.6vw] w-[82vw] will-change-transform sm:-ml-[min(18vw,270px)] sm:-mt-[min(11.25vw,169px)] sm:w-[min(36vw,540px)]"
-      style={{ y, x, scale, opacity, filter, zIndex }}
+      style={{ y, x, scale, opacity, filter, zIndex, visibility }}
     >
       <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-gradient-to-br from-slate-100 to-slate-300 shadow-[0_40px_80px_-30px_rgba(15,23,42,0.45)] ring-1 ring-black/5">
         {photoOf(a) && (

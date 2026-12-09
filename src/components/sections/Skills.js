@@ -7,6 +7,7 @@ import {
   MotionConfig,
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -68,9 +69,12 @@ function SkillRow({ list, baseVelocity }) {
   const hoverFactor = useSpring(1, { stiffness: 90, damping: 20 });
   const direction = useRef(1);
   const x = useTransform(baseX, (v) => `${wrap(-100 / COPIES, 0, v)}%`);
+  // animasi hanya jalan saat baris terlihat di layar
+  const rowRef = useRef(null);
+  const inView = useInView(rowRef, { margin: "150px 0px" });
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !inView) return;
     const vf = velocityFactor.get();
     if (vf < 0) direction.current = -1;
     else if (vf > 0) direction.current = 1;
@@ -83,6 +87,7 @@ function SkillRow({ list, baseVelocity }) {
 
   return (
     <div
+      ref={rowRef}
       className="skills-row relative overflow-hidden py-2"
       onMouseEnter={() => hoverFactor.set(0)}
       onMouseLeave={() => hoverFactor.set(1)}
@@ -134,8 +139,7 @@ export default function Skills() {
         {/* cahaya samar di belakang baris tengah */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[62%] h-[340px] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.12] blur-[120px]"
-          style={{ background: ORANGE }}
+          className="glow-orange pointer-events-none absolute left-1/2 top-[62%] h-[580px] w-[calc(80%+480px)] -translate-x-1/2 -translate-y-1/2 opacity-[0.12]"
         />
 
         <motion.div

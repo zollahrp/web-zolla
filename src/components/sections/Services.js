@@ -279,8 +279,8 @@ export default function Services() {
           />
           {/* cahaya oranye samar di tepi atas */}
           <motion.div
-            className="absolute left-1/2 top-0 h-[420px] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px]"
-            style={{ background: ORANGE, opacity: glowSoft }}
+            className="glow-orange absolute left-1/2 top-0 h-[660px] w-[calc(70%+480px)] -translate-x-1/2 -translate-y-1/2"
+            style={{ opacity: glowSoft }}
           />
           <motion.div
             className="absolute inset-x-0 top-0 h-px origin-center"

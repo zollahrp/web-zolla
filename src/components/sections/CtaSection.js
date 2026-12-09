@@ -215,7 +215,7 @@ export default function CtaSection() {
             style={{ backgroundImage: "radial-gradient(rgba(15,23,42,0.16) 1px, transparent 1px)", backgroundSize: "18px 18px" }}
           />
           {/* cahaya oranye samar di belakang tombol */}
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[62%] h-56 w-[36rem] max-w-[90%] -translate-x-1/2 rounded-full opacity-25 blur-[90px]" style={{ background: ORANGE }} />
+          <div aria-hidden className="glow-orange pointer-events-none absolute left-1/2 top-[62%] h-[404px] w-[calc(36rem+360px)] max-w-[110%] -translate-x-1/2 -translate-y-[90px] opacity-25" />
 
           {/* garis titik yang "mengalir" dari logo */}
           <svg aria-hidden viewBox="0 0 1200 800" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 hidden h-full w-full md:block">

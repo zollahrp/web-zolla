@@ -340,3 +340,24 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .skeleton, .skeleton-dark { animation: none; }
 }
+
+/* Section yang tidak terlihat: animasi CSS berulang dijeda (lihat OffscreenPauser.js) */
+[data-offscreen],
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Cahaya oranye lembut — pengganti `blur-[90–130px]` (sama lembutnya, tanpa biaya filter blur).
+   Kotaknya dibuat lebih besar seukuran sebaran blur lama, lalu memudar ke tepi. */
+.glow-orange {
+  background: radial-gradient(
+    closest-side,
+    rgba(238, 77, 27, 0.85) 0%,
+    rgba(238, 77, 27, 0.6) 30%,
+    rgba(238, 77, 27, 0.28) 58%,
+    rgba(238, 77, 27, 0.08) 82%,
+    rgba(238, 77, 27, 0) 100%
+  );
+}
