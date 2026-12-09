@@ -1,5 +1,6 @@
 "use client";
 
+import { useLandingData } from "@/components/LandingData";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -29,15 +30,24 @@ export function fetchSiteSettings() {
   return cache;
 }
 
+// baris { key, value } → objek pengaturan (nilai kosong diabaikan)
+const toSettings = (rows) => {
+  const out = { ...DEFAULT_SETTINGS };
+  for (const { key, value } of rows || []) if (value !== null && value !== "") out[key] = String(value);
+  return out;
+};
+
 export function useSiteSettings() {
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const server = useLandingData("settings"); // dari server (beranda); null = ambil sendiri
+  const [settings, setSettings] = useState(() => (server ? toSettings(server) : DEFAULT_SETTINGS));
   useEffect(() => {
+    if (server) return;
     let alive = true;
     fetchSiteSettings().then((s) => alive && setSettings(s));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [server]);
   return settings;
 }
 

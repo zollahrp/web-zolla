@@ -1,4 +1,5 @@
 "use client";
+import { useLandingData } from "@/components/LandingData";
 import { pick, translateDate, useLocale, useT } from "@/lib/i18n";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -151,7 +152,8 @@ function Item({ item, lit, current, index }) {
 
 export default function Experience() {
   const t = useT();
-  const [data, setData] = useState(FALLBACK);
+  const server = useLandingData("experiences"); // dari server (null = tidak ada → ambil sendiri)
+  const [data, setData] = useState(() => (server?.length ? server : FALLBACK));
   const [step, setStep] = useState(0);
   const trackRef = useRef(null);
   const windowRef = useRef(null);
@@ -159,6 +161,7 @@ export default function Experience() {
   const [listY, setListY] = useState(0);
 
   useEffect(() => {
+    if (server) return; // sudah ada dari server
     let alive = true;
     fetch("/api/experiences")
       .then((r) => (r.ok ? r.json() : null))
@@ -169,7 +172,7 @@ export default function Experience() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [server]);
 
   const items = useMemo(
     () => [...data].sort((a, b) => yearOf(b.period) - yearOf(a.period)),

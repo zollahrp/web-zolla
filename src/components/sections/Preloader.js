@@ -54,14 +54,20 @@ const TICKS = [
 ];
 
 function waitForPageLoad() {
-  const load =
-    document.readyState === "complete"
-      ? Promise.resolve()
-      : new Promise((r) => window.addEventListener("load", r, { once: true }));
+  // cukup tunggu yang terlihat pertama kali: font + foto hero. Gambar lain (galeri, logo, dll.)
+  // dimuat menyusul dengan skeleton, jadi tidak perlu menahan pengunjung.
   const fonts = document.fonts?.ready ?? Promise.resolve();
-  // jangan pernah menahan pengunjung lebih dari 4 detik
-  const cap = new Promise((r) => setTimeout(r, 4000));
-  return Promise.race([Promise.all([load, fonts]), cap]);
+  const heroImg = document.querySelector('img[fetchpriority="high"]');
+  const hero =
+    !heroImg || heroImg.complete
+      ? Promise.resolve()
+      : new Promise((r) => {
+          heroImg.addEventListener("load", r, { once: true });
+          heroImg.addEventListener("error", r, { once: true });
+        });
+  // jangan pernah menahan pengunjung lebih dari 2 detik
+  const cap = new Promise((r) => setTimeout(r, 2000));
+  return Promise.race([Promise.all([fonts, hero]), cap]);
 }
 
 /**

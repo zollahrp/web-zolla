@@ -1,5 +1,6 @@
 "use client";
 
+import { useLandingData } from "@/components/LandingData";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -21,13 +22,15 @@ export function fetchClients() {
 
 /** undefined = masih memuat · null = tabel belum ada / gagal · [] / [...] = data */
 export function useClients() {
-  const [clients, setClients] = useState(undefined);
+  const server = useLandingData("clients"); // dari server (beranda); null = ambil sendiri
+  const [clients, setClients] = useState(() => (server ? server : undefined));
   useEffect(() => {
+    if (server) return;
     let alive = true;
     fetchClients().then((c) => alive && setClients(c));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [server]);
   return clients;
 }

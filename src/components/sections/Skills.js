@@ -1,4 +1,5 @@
 "use client";
+import { useLandingData } from "@/components/LandingData";
 import { useT } from "@/lib/i18n";
 
 import { useEffect, useRef, useState } from "react";
@@ -103,8 +104,10 @@ function SkillRow({ list, baseVelocity }) {
 
 export default function Skills() {
   const t = useT();
-  const [rows, setRows] = useState(() => groupSkills(DEFAULT_SKILLS));
+  const server = useLandingData("skills"); // dari server (null = tidak ada → ambil sendiri)
+  const [rows, setRows] = useState(() => groupSkills(server?.length ? server : DEFAULT_SKILLS));
   useEffect(() => {
+    if (server) return; // sudah ada dari server
     let alive = true;
     supabase
       .from("skills")
@@ -115,7 +118,7 @@ export default function Skills() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [server]);
 
   // Saat lembaran terang Portfolio naik, isi Skills "tenggelam": turun pelan, mengecil, meredup, blur.
   const reduce = useReducedMotion();

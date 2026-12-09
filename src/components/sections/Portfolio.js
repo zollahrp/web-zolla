@@ -1,4 +1,5 @@
 "use client";
+import { useLandingData } from "@/components/LandingData";
 import SkeletonImage from "@/components/ui/SkeletonImage";
 import { localHref, translateCategory, useLocale, useT } from "@/lib/i18n";
 
@@ -276,7 +277,8 @@ function ViewCursor({ show, mx, my }) {
 export default function Portfolio() {
   const t = useT();
   const locale = useLocale();
-  const [projectsRaw, setProjects] = useState(null); // null = masih memuat
+  const server = useLandingData("portfolio"); // dari server (null = tidak ada → ambil sendiri)
+  const [projectsRaw, setProjects] = useState(() => (server ? pickFeatured(server) : null)); // null = masih memuat
   const loadingProjects = projectsRaw === null;
   const projects = projectsRaw || [];
   const [hover, setHover] = useState(false);
@@ -287,6 +289,7 @@ export default function Portfolio() {
   const my = useMotionValue(-200);
 
   useEffect(() => {
+    if (server) return; // sudah ada dari server
     let alive = true;
     fetch("/api/portfolio")
       .then((r) => (r.ok ? r.json() : []))
@@ -295,7 +298,7 @@ export default function Portfolio() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [server]);
 
   // ukur seberapa jauh galeri perlu digeser
   useIsoLayoutEffect(() => {

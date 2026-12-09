@@ -310,15 +310,7 @@ html, body {
   color: #000000;
 }
 
-.swiper-pagination-bullet{
-    background:#fff !important;
-    opacity:.5;
-}
 
-.swiper-pagination-bullet-active{
-    background:#FD853A !important;
-    opacity:1;
-}
 /* Skeleton berkilau selama gambar / data dimuat */
 .skeleton,
 .skeleton-dark {

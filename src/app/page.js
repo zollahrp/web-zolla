@@ -10,4 +10,7 @@ export const metadata = {
   alternates: { canonical: "/", languages: { id: "/", en: "/en" } },
 };
 
+// halaman dibuat ulang paling sering tiap 60 detik (data dashboard ikut terbarui)
+export const revalidate = 60;
+
 export default LandingPage;

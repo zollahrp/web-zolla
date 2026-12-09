@@ -9,10 +9,14 @@ import CtaSection from "./sections/CtaSection";
 import Experience from "./sections/Experience";
 import ScrollRestorer from "@/components/ScrollRestorer";
 import OffscreenPauser from "@/components/OffscreenPauser";
+import { LandingDataProvider } from "@/components/LandingData";
+import { getLandingData } from "@/lib/landingData";
 
-export default function LandingPage() {
+// Data diambil di server (cache 60 detik) → halaman datang sudah berisi, tanpa menunggu 7 permintaan di browser
+export default async function LandingPage() {
+  const data = await getLandingData();
   return (
-    <>
+    <LandingDataProvider data={data}>
       <Home />
       <Experience />
       <Skills />
@@ -23,6 +27,6 @@ export default function LandingPage() {
       <CtaSection />
       <ScrollRestorer />
       <OffscreenPauser />
-    </>
+    </LandingDataProvider>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useLandingData } from "@/components/LandingData";
 import SkeletonImage from "@/components/ui/SkeletonImage";
 import { pick, translateDate, useLocale, useT } from "@/lib/i18n";
 
@@ -177,13 +178,17 @@ export default function Achievement() {
   const locale = useLocale();
   // jumlah kompetisi yang pernah diikuti — diatur di dashboard (/zaga/settings)
   const competitionsJoined = Number(useSiteSettings().competitions_joined) || 0;
-  const [itemsRaw, setItems] = useState(null); // null = masih memuat
+  const server = useLandingData("achievements"); // dari server (null = tidak ada → ambil sendiri)
+  const [itemsRaw, setItems] = useState(() =>
+    server ? [...server].sort((a, b) => dateValue(b.date) - dateValue(a.date)) : null
+  ); // null = masih memuat
   const loadingItems = itemsRaw === null;
   const items = itemsRaw || [];
   const [active, setActive] = useState(0);
   const trackRef = useRef(null);
 
   useEffect(() => {
+    if (server) return; // sudah ada dari server
     supabase
       .from("achievements")
       .select("*")
@@ -191,7 +196,7 @@ export default function Achievement() {
         // urut dari yang terbaru → paling lama (scroll ke bawah = mundur dalam waktu)
         setItems(!error && data ? [...data].sort((a, b) => dateValue(b.date) - dateValue(a.date)) : []);
       });
-  }, []);
+  }, [server]);
 
   const n = Math.max(items.length, 1);
 
